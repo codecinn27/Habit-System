@@ -1,3 +1,2 @@
-# Vault guard: the app is its own git repo, and backups are never tracked here.
-ai-engineer-quest/
+# Vault guard: backups are never tracked here.
 Quest data/backups/

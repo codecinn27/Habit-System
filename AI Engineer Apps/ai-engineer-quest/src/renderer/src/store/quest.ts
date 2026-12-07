@@ -1,0 +1,299 @@
+import { create } from 'zustand'
+import type { QuestData } from '@shared/schema'
+import {
+  addHabit as addHabitRule,
+  applyReview,
+  overallStreak,
+  progressFor,
+  restChoicesValid,
+  reviewDays,
+  toggleHabit,
+  toggleRestDay,
+  todayFor,
+  unprocessedDays,
+  type Change,
+  type Ctx,
+  type ReviewChoices,
+  type ReviewSummary
+} from '@shared/rules'
+import type { AppInfo } from '@shared/ipc'
+import { newId, stamp } from './ids'
+
+export type Phase = 'booting' | 'needsFolder' | 'loading' | 'broken' | 'ready' | 'locked'
+
+export interface Toast {
+  id: number
+  text: string
+}
+
+export type SaveState =
+  { kind: 'ok' } | { kind: 'retrying'; reason: string } | { kind: 'rejected'; reason: string }
+
+interface Broken {
+  reason: string
+  backups: string[]
+}
+
+interface QuestState {
+  phase: Phase
+  info: AppInfo | null
+  data: QuestData | null
+  today: string
+  toasts: Toast[]
+  levelUp: number | null
+  xpPulse: number
+  save: SaveState
+  broken: Broken | null
+  reviewOpen: boolean
+  reviewSummary: ReviewSummary | null
+  settingsOpen: boolean
+  screen: Screen
+
+  boot: () => Promise<void>
+  loadFolder: () => Promise<void>
+  rollover: () => void
+  addHabit: (input: { name: string; xp: 10 | 15 | 20 | 30 }) => void
+  tickHabit: (id: string) => void
+  restToday: () => void
+  applyReviewChoices: (c: ReviewChoices) => void
+  dismissReviewSummary: () => void
+  setScreen: (s: Screen) => void
+  setSettingsOpen: (v: boolean) => void
+  setResetHour: (h: number) => void
+  recover: (how: { restore: string } | { fresh: true }) => Promise<void>
+  toast: (text: string) => void
+  flush: () => Promise<boolean>
+}
+
+export type Screen = 'camp' | 'habits' | 'quests' | 'records' | 'log'
+
+const ctx: Ctx = { id: newId, stamp }
+let toastSeq = 0
+
+// ---- debounced save: 400 ms after the last change (AC-3) ----
+// The forced save starts at 700 ms, not 1 s: AC-3 counts until the data is on disk, so the write needs headroom.
+const DEBOUNCE_MS = 400
+const MAX_WAIT_MS = 700
+let dirty = false
+let debounce: ReturnType<typeof setTimeout> | undefined
+let maxWait: ReturnType<typeof setTimeout> | undefined
+let retry: ReturnType<typeof setTimeout> | undefined
+let saving: Promise<boolean> | null = null
+let saveBlocked = false // set after main rejects the payload: never retry
+
+export const useQuest = create<QuestState>((set, get) => {
+  function toast(text: string): void {
+    const id = ++toastSeq
+    set((s) => ({ toasts: [...s.toasts, { id, text }] }))
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 4000)
+  }
+
+  function scheduleSave(): void {
+    if (saveBlocked) return
+    dirty = true
+    clearTimeout(debounce)
+    debounce = setTimeout(() => void doSave(), DEBOUNCE_MS)
+    if (!maxWait) maxWait = setTimeout(() => void doSave(), MAX_WAIT_MS)
+  }
+
+  async function doSave(): Promise<boolean> {
+    clearTimeout(debounce)
+    clearTimeout(maxWait)
+    maxWait = undefined
+    if (saving) return saving
+    if (!dirty || !get().data || saveBlocked) return !saveBlocked
+    saving = (async () => {
+      let ok: boolean
+      for (;;) {
+        dirty = false
+        const snapshot = get().data!
+        try {
+          const r = await window.quest.saveData(snapshot)
+          set({ save: { kind: 'ok' } })
+          clearTimeout(retry)
+          if (r.externalCopy)
+            toast(`Your file changed outside the app. A copy was kept as ${r.externalCopy}`)
+          ok = true
+        } catch (e) {
+          dirty = true
+          const msg =
+            e instanceof Error
+              ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+              : String(e)
+          if (msg.startsWith('INVALID_DATA')) {
+            saveBlocked = true
+            set({ save: { kind: 'rejected', reason: msg.replace('INVALID_DATA: ', '') } })
+          } else {
+            set({ save: { kind: 'retrying', reason: msg } })
+            clearTimeout(retry)
+            retry = setTimeout(() => void doSave(), 10_000)
+          }
+          ok = false
+        }
+        if (!dirty || !ok) break // changed again while saving: loop and save once more
+      }
+      return ok
+    })().finally(() => {
+      saving = null
+    })
+    return saving
+  }
+
+  /** Every change goes through here: rollover first, apply, report XP, save. */
+  function commit(next: QuestData, change?: Change): void {
+    const prev = get().data!
+    const before = progressFor(prev.xpEvents).level
+    const after = progressFor(next.xpEvents).level
+    set({ data: next })
+    if (change) {
+      const gained = change.added.filter((e) => e.amount > 0)
+      for (const e of gained) toast(`+${e.amount} XP · ${e.note}`)
+      if (gained.length > 0) set((s) => ({ xpPulse: s.xpPulse + 1 }))
+      if (after > before && gained.length > 0) {
+        set({ levelUp: after })
+        toast(`LEVEL UP! You are now level ${after}`)
+        setTimeout(() => set({ levelUp: null }), 3000)
+      } else if (after < before) {
+        toast(`Level adjusted to ${after}`)
+      }
+    }
+    scheduleSave()
+  }
+
+  function act(fn: (data: QuestData, today: string) => void): void {
+    get().rollover()
+    const { data, today, reviewOpen } = get()
+    if (!data || reviewOpen) return
+    fn(data, today)
+  }
+
+  return {
+    phase: 'booting',
+    info: null,
+    data: null,
+    today: '',
+    toasts: [],
+    levelUp: null,
+    xpPulse: 0,
+    save: { kind: 'ok' },
+    broken: null,
+    reviewOpen: false,
+    reviewSummary: null,
+    settingsOpen: false,
+    screen: 'camp',
+
+    toast,
+
+    async boot() {
+      const info = await window.quest.getAppInfo()
+      set({ info })
+      if (info.dataFolder === null) set({ phase: 'needsFolder' })
+      else await get().loadFolder()
+    },
+
+    async loadFolder() {
+      set({ phase: 'loading', info: await window.quest.getAppInfo() })
+      saveBlocked = false
+      dirty = false
+      const r = await window.quest.loadData()
+      if (r.status === 'locked') return set({ phase: 'locked' })
+      if (r.status === 'broken')
+        return set({ phase: 'broken', broken: { reason: r.reason, backups: r.backups } })
+      set({ data: r.data, phase: 'ready', broken: null, save: { kind: 'ok' } })
+      get().rollover()
+    },
+
+    /** Owns `today`. Runs every minute, on focus, and before every action (AC-7). */
+    rollover() {
+      const { data, today } = get()
+      if (!data) return
+      const next = todayFor(new Date(), data.settings.dayResetHour, data.settings.lastProcessedDay)
+      if (next !== today) set({ today: next })
+      if (get().reviewOpen) return
+      if (unprocessedDays(data, next).length === 0) return
+      if (reviewDays(data, next).length === 0) {
+        // nothing missed on any past day: settle them without asking
+        const r = applyReview(data, next, { did: {}, rest: [] }, ctx)
+        commit(r.data)
+      } else {
+        set({ reviewOpen: true })
+      }
+    },
+
+    addHabit(input) {
+      act((data, today) => commit(addHabitRule(data, today, { ...input, skillId: null }, ctx)))
+    },
+
+    tickHabit(id) {
+      act((data, today) => {
+        const r = toggleHabit(data, today, id, ctx)
+        commit(r.data, r)
+      })
+    },
+
+    restToday() {
+      act((data, today) => {
+        const r = toggleRestDay(data, today, ctx)
+        if (!r) return toast('No rest days left this month')
+        commit(r.data, r)
+      })
+    },
+
+    applyReviewChoices(choices) {
+      const { data, today } = get()
+      if (!data) return
+      if (!restChoicesValid(data, choices.rest)) return toast('Too many rest days for one month')
+      const r = applyReview(data, today, choices, ctx)
+      const before = progressFor(data.xpEvents).level
+      const after = progressFor(r.data.xpEvents).level
+      set({ reviewOpen: false, reviewSummary: r.summary })
+      commit(r.data)
+      if (after < before) toast(`Level adjusted to ${after}`)
+      if (after > before) {
+        set({ levelUp: after })
+        setTimeout(() => set({ levelUp: null }), 3000)
+      }
+    },
+
+    dismissReviewSummary: () => set({ reviewSummary: null }),
+    setScreen: (screen) => set({ screen }),
+    setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+
+    setResetHour(h) {
+      const data = get().data
+      if (!data) return
+      commit({ ...data, settings: { ...data.settings, dayResetHour: h } })
+      get().rollover()
+    },
+
+    async recover(how) {
+      const data =
+        'restore' in how
+          ? await window.quest.restoreBackup(how.restore)
+          : await window.quest.startFresh()
+      set({ data, phase: 'ready', broken: null })
+      get().rollover()
+    },
+
+    async flush() {
+      clearTimeout(retry)
+      dirty = dirty || get().save.kind !== 'ok'
+      if (saveBlocked) return false
+      return doSave()
+    }
+  }
+})
+
+/** Selectors that every screen shares. */
+export function useProgress(): ReturnType<typeof progressFor> {
+  const events = useQuest((s) => s.data?.xpEvents)
+  return progressFor(events ?? [])
+}
+
+export function useStreak(): number {
+  const habits = useQuest((s) => s.data?.habits)
+  const rest = useQuest((s) => s.data?.restDays)
+  const today = useQuest((s) => s.today)
+  if (!habits || !rest) return 0
+  return overallStreak({ habits, restDays: rest }, today)
+}

@@ -1,0 +1,66 @@
+import { useEffect, type ReactNode } from 'react'
+import { useQuest } from './store/quest'
+import { Sidebar } from './components/Sidebar'
+import { LevelUp, SaveWarning, Toasts } from './components/Overlays'
+import { DayReview, ReviewSummaryDialog } from './components/DayReview'
+import { Recovery } from './components/Recovery'
+import { ChooseFolder } from './components/ChooseFolder'
+import { Settings } from './components/Settings'
+import { Camp, Soon } from './screens/Placeholders'
+import { Habits } from './screens/Habits'
+
+function Screen(): ReactNode {
+  const screen = useQuest((s) => s.screen)
+  switch (screen) {
+    case 'camp':
+      return <Camp />
+    case 'habits':
+      return <Habits />
+    case 'quests':
+      return <Soon title="Quest board" feature="Quest board" />
+    case 'records':
+      return <Soon title="Records" feature="Records and resume" />
+    case 'log':
+      return <Soon title="Daily log" feature="Daily log" />
+  }
+}
+
+export default function App(): ReactNode {
+  const phase = useQuest((s) => s.phase)
+  const reviewOpen = useQuest((s) => s.reviewOpen)
+  const settingsOpen = useQuest((s) => s.settingsOpen)
+
+  useEffect(() => {
+    void useQuest.getState().boot()
+    const { rollover, flush } = useQuest.getState()
+    const timer = setInterval(rollover, 60_000)
+    const onFocus = (): void => rollover()
+    window.addEventListener('focus', onFocus)
+    const off = window.quest.onFlushRequest(flush)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', onFocus)
+      off()
+    }
+  }, [])
+
+  if (phase === 'booting' || phase === 'loading' || phase === 'locked')
+    return <main className="flex h-full items-center justify-center font-pixel">Loading…</main>
+  if (phase === 'needsFolder') return <ChooseFolder />
+  if (phase === 'broken') return <Recovery />
+
+  return (
+    <div className="flex h-full flex-col">
+      <SaveWarning />
+      <div className="flex min-h-0 flex-1">
+        <Sidebar />
+        <Screen />
+      </div>
+      <Toasts />
+      <LevelUp />
+      {reviewOpen && <DayReview />}
+      <ReviewSummaryDialog />
+      {settingsOpen && <Settings />}
+    </div>
+  )
+}
