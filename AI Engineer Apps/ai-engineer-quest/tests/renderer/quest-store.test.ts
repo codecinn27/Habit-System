@@ -231,6 +231,23 @@ describe('XP feedback (AC-8, AC-9)', () => {
     expect(useQuest.getState().levelUp).toBeNull()
   })
 
+  it('an untick shows the XP taken back, with no hop', async () => {
+    await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)])))
+    useQuest.getState().tickHabit('h1')
+    await vi.advanceTimersByTimeAsync(4000)
+    useQuest.getState().tickHabit('h1')
+    expect(toasts()).toEqual(['−30 XP · Code'])
+    expect(useQuest.getState().xpPulse).toBe(1)
+  })
+
+  it('a rest day that removes the perfect day bonus says so', async () => {
+    await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30)])))
+    useQuest.getState().tickHabit('h1')
+    await vi.advanceTimersByTimeAsync(4000)
+    useQuest.getState().restToday()
+    expect(toasts()).toEqual(['−50 XP · Perfect day'])
+  })
+
   it('a level drop from an undo shows a plain toast, no celebration', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)], 90)))
     useQuest.getState().tickHabit('h1')

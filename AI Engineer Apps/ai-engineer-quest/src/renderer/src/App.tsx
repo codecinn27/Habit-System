@@ -29,6 +29,10 @@ export default function App(): ReactNode {
   const phase = useQuest((s) => s.phase)
   const reviewOpen = useQuest((s) => s.reviewOpen)
   const settingsOpen = useQuest((s) => s.settingsOpen)
+  const summaryOpen = useQuest((s) => s.reviewSummary !== null)
+  // A dialog only covers the page visually; `inert` also takes what is behind it out of reach
+  // of the keyboard. The Day review (and its summary) outranks Settings (AC-10).
+  const reviewBlocks = reviewOpen || summaryOpen
 
   useEffect(() => {
     void useQuest.getState().boot()
@@ -52,15 +56,20 @@ export default function App(): ReactNode {
   return (
     <div className="flex h-full flex-col">
       <SaveWarning />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1" inert={reviewBlocks || settingsOpen}>
         <Sidebar />
         <Screen />
       </div>
       <Toasts />
       <LevelUp />
+      {/* before the review so the review is drawn on top; stays mounted so nothing typed is lost */}
+      {settingsOpen && (
+        <div inert={reviewBlocks}>
+          <Settings />
+        </div>
+      )}
       {reviewOpen && <DayReview />}
       <ReviewSummaryDialog />
-      {settingsOpen && <Settings />}
     </div>
   )
 }

@@ -112,6 +112,10 @@ The game rules sit in `src/shared` as pure functions because they are the riskie
 | Agent skills | Installed 8: electron-dev, vercel-composition-patterns, typescript-advanced-types, tailwind-4-docs, zustand, vitest, playwright-cli, webapp-testing. The dnd-kit skill failed (repo not reachable). |
 | MCP servers | Skipped for now |
 
+### Change: one repo (2026-12-07)
+
+This replaces the "Git" row above and the separate repo in premise note (3). The app was committed inside `Habit-System` together with the notes, and you chose to keep it that way and to keep `quest-data.json` committed. One repo is less to manage for one person. The cost: your journal and moods travel with the code, so the repo has to stay private, and publishing the app as a portfolio piece means splitting it out first. The runner up was a separate app repo, as first planned.
+
 ### Cross check (same model, 2026-12-07)
 
 A fresh, read only review found 35 open gaps and conflicts. You chose to apply every recommended fix. The main ones: main owns the generated file hashes (no false "edited in Obsidian" alarms); files are forced to disk before rename; the 4am rollover opens the Day review on top of the open screen and drafts keep their day; "today" changes only in the rollover check; deleting a habit takes effect tomorrow (closing a loophole that made today perfect); a rest day is never a perfect day; one penalty event per day; total XP is a running total floored at 0; a data folder lock stops two copies writing; external edits to `quest-data.json` are copied aside; backups can be restored from Settings; thumbnails are built from the video ID; changing a record's skill moves its XP; only the current month's log file is written, an edited one is detached at once, and older changes that settle this month still show; log entries in the current month can be deleted.

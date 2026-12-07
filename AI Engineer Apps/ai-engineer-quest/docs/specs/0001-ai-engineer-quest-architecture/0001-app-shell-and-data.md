@@ -33,7 +33,7 @@ This is the foundation every screen sits on: the Electron window, the sidebar wi
 - **AC-15**: The UI can reach the system only through the `window.quest` functions. Main validates every argument and rejects bad ones (the UI shows an error toast). Links open in the default browser and only for `http` or `https`.
 - **AC-16**: When Windows animations are turned off (`prefers-reduced-motion`), sprites show a still frame and celebrations don't animate.
 - **AC-17**: `npm run build:win` produces an NSIS installer that installs and starts the app on Windows 11 and saves to the chosen data folder.
-- **AC-18**: The app repo `.gitignore` ignores `node_modules/`, `out/`, `dist/` and `release/`; `AI Engineer Apps/.gitignore` in the vault ignores `ai-engineer-quest/` and `Quest data/backups/`.
+- **AC-18**: The app is part of the `Habit-System` git repo, with no repo of its own. The app's `.gitignore` ignores `node_modules/`, `out/`, `dist/` and `release/`; `AI Engineer Apps/.gitignore` ignores `Quest data/backups/`. `Quest data/quest-data.json` is committed.
 - **AC-19**: If a save fails (disk full, permission, a locked file), the UI shows a lasting warning ("Not saved: <reason>. Retrying"), keeps all changes in memory, retries every 10 seconds, and clears the warning after a successful save. If main rejects the data as invalid, it keeps the payload as `quest-data.rejected-<stamp>.json`, does not retry, and the warning says so. Closing the window while changes are unsaved asks "Retry" or "Quit without saving".
 - **AC-20**: While the app runs it holds `quest-data.lock` (with its process id) in the data folder; a second copy pointed at the same folder (for example the dev build and the installed app) says "Already open in another copy" and quits. A lock left by a process that no longer runs is taken over.
 - **AC-21**: If `quest-data.json` changed on disk since the app last read or wrote it (Claude Code, a git pull, a hand edit), the next save first copies the disk version to `quest-data.external-<stamp>.json` and shows a toast naming it.
@@ -101,7 +101,7 @@ Main owns all file work and settles nothing about game rules; the renderer owns 
 
 Tasks 1 to 5 are the thin thread through every layer (see Build order in index.md).
 
-1. [x] Scaffold `ai-engineer-quest` from the electron-vite React TypeScript template; add Tailwind v4, Zustand, zod, @dnd-kit, electron-log, Vitest; `git init`; write the app `.gitignore` and the vault guard `AI Engineer Apps/.gitignore`, satisfies **AC-18**
+1. [x] Scaffold `ai-engineer-quest` from the electron-vite React TypeScript template; add Tailwind v4, Zustand, zod, @dnd-kit, electron-log, Vitest; write the app `.gitignore` and the data guard `AI Engineer Apps/.gitignore`, satisfies **AC-18**
 2. [x] Main window with the security settings, CSP and single instance lock; preload with `window.quest.getAppInfo`, satisfies **AC-12**, **AC-15**
 3. [x] `src/shared` types and zod schema; empty data factory; main `data:load` and `data:save` with atomic writes (forced to disk before rename) and a save queue; the data folder lock; the external edit check; dev default data folder, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-4**, **AC-20**, **AC-21**
 4. [x] Sidebar (sprites copied from `docs/design/sprites/`, LV, rank, XP bar, streak, date, nav), five placeholder screens, toasts and the LevelUp overlay; Zustand store with the debounced save (400 ms, 1 second maximum wait) and flush on close, satisfies **AC-3**, **AC-8**, **AC-9**

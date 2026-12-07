@@ -147,7 +147,13 @@ export const useQuest = create<QuestState>((set, get) => {
     set({ data: next })
     if (change) {
       const gained = change.added.filter((e) => e.amount > 0)
-      for (const e of gained) toast(`+${e.amount} XP · ${e.note}`)
+      // every XP change is reported (AC-9): a removed event takes its amount back
+      const deltas = [
+        ...change.added.map((e) => ({ amount: e.amount, note: e.note })),
+        ...change.removed.map((e) => ({ amount: -e.amount, note: e.note }))
+      ]
+      for (const d of deltas)
+        toast(`${d.amount < 0 ? '−' : '+'}${Math.abs(d.amount)} XP · ${d.note}`)
       if (gained.length > 0) set((s) => ({ xpPulse: s.xpPulse + 1 }))
       if (after > before && gained.length > 0) {
         set({ levelUp: after })

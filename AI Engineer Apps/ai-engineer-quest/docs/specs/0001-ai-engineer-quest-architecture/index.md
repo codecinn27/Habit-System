@@ -52,14 +52,14 @@ Versions are as of December 2026 knowledge; check the current major versions whe
 | IDs | `crypto.randomUUID()` | Built in, no dependency. |
 | Tests | Vitest for everything in `src/shared` (rules, schema, Markdown writers) | The game rules are where bugs would hurt; they are pure functions and cheap to test. Playwright end to end tests come later (see Follow-up). |
 | Logging | electron-log, writing to a local file in Windows app data | When something breaks you have a log to read; no telemetry. |
-| Version control | The app gets its own git repo; the vault repo ignores the code folder | Clean history, and you can publish it on GitHub as a portfolio project. |
+| Version control | One git repo, `Habit-System`, holds the app, the notes and the data | One place to commit and one off machine copy; the app can be split into its own repo later if you want it as a portfolio piece. |
 
 ## Folder layout
 
 ```
 AI Engineer Apps/
-  .gitignore                 vault guard: ignores ai-engineer-quest/ and Quest data/backups/
-  ai-engineer-quest/         the app, its own git repo
+  .gitignore                 data guard: ignores Quest data/backups/
+  ai-engineer-quest/         the app, part of the Habit-System repo
     .gitignore               node_modules/, out/, dist/, release/, *.log
     .claude/skills/          installed agent skills
     docs/specs/              this spec
@@ -70,7 +70,7 @@ AI Engineer Apps/
     src/shared/              types, zod schema, rules (pure), Markdown writers (pure)
     src/renderer/            React app: screens, components, store, fonts, sprites
     tests/                   Vitest tests for src/shared
-  Quest data/                your data, tracked by the vault repo except backups/
+  Quest data/                your data, committed to Habit-System except backups/
     quest-data.json
     quest-data.lock          held while the app runs (process id); stops two copies writing
     quest-data.*.json        side copies: broken, external, rejected (the app never deletes them)
@@ -243,11 +243,11 @@ Every write is atomic: write a temp file, `FileHandle.sync()` it, close it, then
 - **Colors**: page `#f4e9d4`, panel `#fbf4e4`, card and input `#fffaf0`, ink `#2a1b14`, muted text `#6b5442`, soft border `#d9c7a5`, sidebar `#2a1b14` with the active item `#f4e9d4`, primary button `#b8461f` with `#fffaf0` text, XP gold `#e8b04a` (text on light `#8a5a12`), skill teal `#2f7d8a` (chip `#d8ecef`, chip text `#1f5862`), done green `#4f7a2e` (light `#eef3e2`), missed day `#e7dcc4`. All text pairs above meet 4.5:1 contrast.
 - **Type**: Silkscreen for headings, labels and numbers; Pixelify Sans for body text; both bundled from their open font license files.
 - **Sprites** (`docs/design/sprites/`): `hero-idle.png` (8 frames of 32x36), `hero-walk.png` (4 frames), `orb.png` (4 frames of 12x12), `campfire.png` (4 frames of 16x16), `camp.png` (400x100 scene), `platform.png` (60x18). Draw at whole number scales only (2x in the sidebar, 3x in the camp) with `image-rendering: pixelated`, animate with CSS `steps()`, and stop all animation when Windows asks for reduced motion.
-- **Shared components**: Sidebar (character card and nav), XP bar, StatCard, Chip, Button (primary, secondary, gold), Toast, LevelUp overlay, ConfirmDialog, QuestCompleteDialog, DayReviewDialog, SettingsDialog, SkillPicker. In an edit form, SkillPicker also offers the item's current skill when it is archived, labelled "(archived)", so saving never clears it silently. Every control is a real button, link or input with a label; targets are at least 40 px; icon only buttons carry an `aria-label`.
+- **Shared components**: Sidebar (character card and nav), XP bar, StatCard, Chip, Button (primary, secondary, gold), Toast, LevelUp overlay, ConfirmDialog, QuestCompleteDialog, DayReviewDialog, SettingsDialog, SkillPicker. In an edit form, SkillPicker also offers the item's current skill when it is archived, labelled "(archived)", so saving never clears it silently. While a dialog is open, everything behind it is `inert` (out of reach of mouse and keyboard), and the Day review and its summary sit above any other dialog. Every control is a real button, link or input with a label; targets are at least 40 px; icon only buttons carry an `aria-label`.
 
 ## Security model
 
-One local user, no accounts and no login. Data stays in the chosen folder; the only outbound requests are YouTube oEmbed lookups and thumbnail images. Your daily logs hold personal reflections; they are as private as the vault repo that tracks them (see Follow-up). No secrets exist in v1.
+One local user, no accounts and no login. Data stays in the chosen folder; the only outbound requests are YouTube oEmbed lookups and thumbnail images. Your daily logs hold personal reflections; they are as private as the `Habit-System` repo that holds them (see Follow-up). No secrets exist in v1.
 
 ## Build order
 
@@ -268,7 +268,7 @@ Tracer Bullet (assumed; no build approach is recorded yet): first one thin path 
 - Zero running cost, works offline, nothing to host.
 - Your data is plain JSON and Markdown in the vault: Obsidian, your kb search and Claude Code read it directly.
 - One validated file with atomic writes and daily backups is easy to reason about and to recover.
-- The repo can double as a portfolio piece that shows Electron, React, TypeScript and tested business rules.
+- The app can later be split into its own repo as a portfolio piece that shows Electron, React, TypeScript and tested business rules.
 
 **Negative / tradeoffs**:
 - Electron is heavy: roughly a 100 MB installer and 150 to 250 MB of memory while open.
@@ -290,7 +290,8 @@ Tracer Bullet (assumed; no build approach is recorded yet): first one thin path 
 - [ ] The dnd-kit skill you picked could not be installed (its GitHub repo `atman-33/skills` is not reachable). The other candidate, `agents-inc/skills@web-dnd-dnd-kit`, has 67 installs and is unvetted; install it only after reading it.
 - [ ] MCP servers were skipped for now. If you later want the agent to click through the running app during `/check verify`, the candidates were `electron-mcp-server`, `robertn702/playwright-mcp-electron` and `fracalo/electron-playwright-mcp` (all community built, and they need the app started with remote debugging).
 - [ ] Add `AI Engineer Apps/ai-engineer-quest/node_modules`, `out` and `dist` to Obsidian's Settings, Files and links, Excluded files.
-- [ ] `Quest data/` (your journal and moods) is committed by the vault repo. Keep that repo private, or ignore `Quest data/` in the vault if it ever goes public.
+- [ ] `Quest data/` (your journal and moods) is committed to `Habit-System`. Check that the GitHub repo is private. If it ever goes public, stop committing `Quest data/` and remember that older commits still hold it.
+- [ ] Optional: also ignore `Quest data/quest-data.lock` in `AI Engineer Apps/.gitignore`, so a lock file left by a running app is never committed.
 - [ ] After four weeks of real use, review the strict rules (every habit for the streak, penalties, no day cap) against how motivated you feel.
 - [ ] Add Playwright end to end smoke tests (start the app, add a habit, complete a quest, save a log) once the screens exist.
 - [ ] A code signing certificate only if you ever share the installer with others.
