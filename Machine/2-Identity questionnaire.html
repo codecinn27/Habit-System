@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity questionnaire</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #141511;
+  --surface: #1c1d19;
+  --surface-2: #24251f;
+  --line: #34352e;
+  --grid: #2b2c26;
+  --ink: #ece7dc;
+  --ink-2: #a8a396;
+  --ink-3: #8f8b7e;
+  --gold: #d1a253;
+  --A: #338ced;
+  --B: #e76624;
+  --C: #00a888;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 120px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+b { font-weight: 600; }
+
+/* Header */
+.top { padding-top: 56px; padding-bottom: 28px; }
+.eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-3); }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.15; letter-spacing: .01em; font-weight: 700; }
+.lede { margin: 10px 0 0; font: italic 18px/1.4 var(--serif); color: var(--gold); }
+.meta { margin: 14px 0 0; color: var(--ink-2); font-size: 14px; }
+
+/* Sticky progress bar */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(20, 21, 17, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-top: 10px; padding-bottom: 10px; }
+.prog { display: flex; align-items: center; gap: 12px; }
+.track { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+.count { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); min-width: 56px; text-align: right; }
+.saved { flex: none; font-size: 12px; color: var(--ink-3); min-width: 82px; text-align: right; }
+.chips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font-size: 12.5px; color: var(--ink-2); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.chip b { color: var(--ink); margin-right: 5px; }
+.chip.full { border-color: var(--ink-3); color: var(--ink); }
+.chip:hover { border-color: var(--ink-3); }
+.next { margin-left: auto; flex: none; font: 600 12.5px var(--sans); color: var(--page); background: var(--ink); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+
+/* Cards, tables, text */
+.card { background: var(--surface); border-radius: 14px; padding: 22px; margin: 0 0 14px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card h4 { margin: 0 0 8px; font-size: 16px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+p.small { margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+thead th { font-size: 13px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+tfoot th, tfoot td { border-bottom: 0; font-weight: 700; }
+.tscroll { overflow-x: auto; }
+.warn { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); font-size: 14px; }
+.short, .pw { display: none; }
+
+/* Intro */
+.paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 14px; }
+.path { background: var(--surface); border-radius: 12px; padding: 16px 16px 16px 18px; border-left: 4px solid var(--c); }
+.path .letter { font: italic 26px/1 var(--serif); color: var(--gold); }
+.path h3 { margin: 10px 0 6px; font-size: 17px; }
+.path p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.how td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+ul.rules { margin: 14px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+ul.rules li { margin: 5px 0; }
+
+/* Sections and questions */
+.section { padding-top: 30px; scroll-margin-top: 110px; }
+.sec-head { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 14px; }
+.sec-n { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center; font: italic 17px var(--serif); }
+.sec-head h2 { margin: 2px 0 2px; font-size: 22px; }
+.sec-sub { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+fieldset.q { border: 0; margin: 0 0 10px; padding: 18px 20px 16px; background: var(--surface); border-radius: 12px; min-width: 0; scroll-margin-top: 130px; }
+fieldset.q legend { float: left; width: 100%; padding: 0; display: flex; gap: 12px; align-items: flex-start; font-weight: 600; font-size: 16px; line-height: 1.45; }
+.qn { flex: none; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; font: 600 12px var(--sans); font-variant-numeric: tabular-nums; }
+.q.done .qn { background: var(--ink); color: var(--page); }
+.hint { clear: both; margin: 0; padding: 6px 0 0 38px; color: var(--ink-3); font-size: 13.5px; }
+.qb { clear: both; padding: 12px 0 0 38px; }
+
+/* Options */
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts.stack { display: grid; grid-template-columns: 1fr; }
+.opt { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); cursor: pointer; font-size: 14.5px; line-height: 1.35; user-select: none; transition: background .15s, border-color .15s; }
+.opts.stack .opt { border-radius: 10px; padding: 10px 14px; }
+.opt:hover { border-color: var(--ink-3); }
+.opt input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; }
+.opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.scale { max-width: 420px; }
+.scale-btns { display: flex; gap: 6px; }
+.opt.sc { flex: 1 1 0; justify-content: center; padding: 8px 0; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.scale-ends { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12.5px; color: var(--ink-3); }
+.mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--grid); }
+.mrow:first-child { border-top: 0; padding-top: 0; }
+.mlabel { font-size: 14.5px; }
+.ta { width: 100%; min-height: 96px; resize: vertical; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 15px/1.5 var(--sans); }
+.num { width: 140px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 15px var(--sans); }
+.other-in { display: block; width: 100%; max-width: 560px; margin-top: 10px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 15px var(--sans); }
+.ta:focus, .num:focus, .other-in:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; font: 600 14.5px var(--sans); color: var(--page); background: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--ink-3); }
+.btn:focus-visible, .next:focus-visible, .chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+
+/* Results */
+.card h3.winner { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; font-size: 30px; line-height: 1.2; }
+.winner .sw { width: 14px; height: 14px; }
+.verdict { margin: 0 0 18px; color: var(--ink-2); }
+.verdict b { color: var(--ink); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); flex: none; vertical-align: baseline; }
+.meter { display: grid; grid-template-columns: 170px minmax(0, 1fr) 52px; gap: 14px; align-items: center; padding: 7px 0; }
+.m-name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.m-track { height: 16px; background: color-mix(in srgb, var(--c) 18%, var(--surface)); border-radius: 0 4px 4px 0; }
+.m-fill { height: 100%; background: var(--c); border-radius: 0 4px 4px 0; }
+.m-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+table.parts th[scope=row] { font-weight: 400; }
+.pn { display: block; font-weight: 600; }
+.pa { display: block; color: var(--ink-3); font-size: 13px; }
+td.w, th.w { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; width: 64px; }
+.cell { min-width: 118px; }
+.nv { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mini { display: block; height: 6px; margin-top: 6px; background: color-mix(in srgb, var(--c) 18%, var(--surface)); border-radius: 0 3px 3px 0; }
+.mini i { display: block; height: 100%; background: var(--c); border-radius: 0 3px 3px 0; }
+.cell:focus-visible, .m-track:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+ol.reasons { margin: 0; padding: 0; list-style: none; }
+ol.reasons li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--grid); }
+ol.reasons li:first-child { border-top: 0; padding-top: 2px; }
+.r-q { font-weight: 600; font-size: 14.5px; }
+.r-a { grid-column: 1; color: var(--ink-2); font-size: 13.5px; }
+.r-d { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.note { margin: 14px 0 0; color: var(--ink-3); font-size: 13px; }
+ul.checks { list-style: none; margin: 0; padding: 0; }
+ul.checks li { padding: 5px 0; display: flex; gap: 10px; }
+.mark { flex: none; width: 18px; text-align: center; color: var(--ink-2); }
+table.lens th[scope=row] { font-weight: 400; }
+.lens-why { display: block; color: var(--ink-3); font-size: 13px; margin-top: 3px; }
+th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wrow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 48px; gap: 12px; align-items: center; padding: 6px 0; }
+.wrow output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+input[type=range] { width: 100%; accent-color: var(--ink); }
+.tip { position: fixed; z-index: 50; max-width: 260px; background: #0e0f0c; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; pointer-events: none; box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+.tip strong { display: block; font-size: 15px; }
+.tip span { display: block; color: var(--ink-2); }
+footer { padding: 30px 20px 60px; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .paths, .two, .mrow { grid-template-columns: 1fr; }
+  .hint { padding-left: 0; }
+  .qb { padding-left: 0; }
+  .meter { grid-template-columns: minmax(0, 1fr) 52px; row-gap: 6px; }
+  .m-name { grid-column: 1 / -1; }
+  .cell { min-width: 0; }
+  table.parts .pa { display: none; }
+  .long { display: none; }
+  .short { display: inline; }
+  table.parts th, table.parts td, table.lens th, table.lens td { padding: 8px 4px; }
+  table.parts .w { display: none; }
+  .pw { display: inline; color: var(--ink-3); font-weight: 400; font-size: 13px; }
+  .card { padding: 18px; }
+  .saved { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <p class="eyebrow">Your identity audit</p>
+  <h1>Who am I becoming?</h1>
+  <p class="lede">Pick the identity first. The habits come after.</p>
+  <p class="meta">52 questions · about 30 minutes · answers save in this browser only</p>
+</header>
+
+<nav class="bar" aria-label="Progress">
+  <div class="wrap">
+    <div class="prog">
+      <div class="track" id="progressbar" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="52" aria-valuenow="0"><i id="progress-fill"></i></div>
+      <span class="count" id="count">0 / 52</span>
+      <span class="saved" id="saved" aria-live="polite">Autosave on</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <p class="warn" id="storage-warn" hidden>This browser is blocking saves for local files, so your answers will be lost when you close the tab. Export before you leave.</p>
+
+  <section class="section intro" aria-label="About this questionnaire">
+    <div class="paths" id="paths"></div>
+    <div class="card how">
+      <h3>How it's scored</h3>
+      <p class="muted small">Each path gets a score from 0 to 100, built from six parts. You can change the weights on the result page.</p>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th scope="col">Part</th><th scope="col">Weight</th><th scope="col">The question it answers</th></tr></thead>
+          <tbody id="how-body"></tbody>
+        </table>
+      </div>
+      <ul class="rules">
+        <li>Answer as you are today, not as you wish you were. Your first honest answer is usually the right one.</li>
+        <li>The result stays hidden until you press the button at the end, so it can't steer your answers.</li>
+        <li>Written answers aren't scored, including any “Other” you type. Claude reads them after you export.</li>
+        <li>Everything saves in this browser on this computer. Nothing is sent anywhere.</li>
+      </ul>
+    </div>
+  </section>
+
+  <form id="quiz" novalidate></form>
+
+  <section class="section" id="result" aria-labelledby="result-h">
+    <div class="sec-head">
+      <span class="sec-n" aria-hidden="true">✦</span>
+      <div><h2 id="result-h">Your result</h2><p class="sec-sub">One identity for the next 3 years, and the reasons behind it.</p></div>
+    </div>
+    <div class="card" id="reveal">
+      <p id="reveal-count"></p>
+      <button class="btn" id="reveal-btn" type="button">Show my result</button>
+      <p class="note">With fewer than 40 answers, the result is shaky.</p>
+    </div>
+    <div id="res-main" class="res-static" hidden></div>
+    <div class="card res-static" id="weights" hidden>
+      <h4>Adjust the weights</h4>
+      <p class="muted small">Move a slider to see how much the result depends on one part. The percentages always add up to 100.</p>
+      <div id="weights-rows"></div>
+      <div class="btns"><button class="btn ghost" id="weights-reset" type="button">Reset to default</button></div>
+    </div>
+    <div id="res-why" class="res-static" hidden></div>
+    <div class="card res-static" id="identity-card" hidden>
+      <h4>Your identity line</h4>
+      <p class="muted small">A draft from your top path. Edit it until it feels true. It goes into the export.</p>
+      <textarea class="ta" id="identity" rows="2" aria-label="Your identity line"></textarea>
+      <div class="btns"><button class="btn ghost" id="identity-reset" type="button">Use the draft again</button></div>
+      <p id="bridge" class="small" style="margin-top:16px"></p>
+      <p id="third" class="small muted"></p>
+    </div>
+  </section>
+
+  <section class="card" id="export" aria-labelledby="export-h" style="margin-top:30px">
+    <h3 id="export-h">Save it for Claude</h3>
+    <p class="muted small">Save the Markdown file into <b>Habit tracker / Machine</b>. Claude reads it, writes <b>Identity decision.md</b> with the reasons, and then you build habits on that identity.</p>
+    <div class="btns">
+      <button class="btn" id="save-md" type="button">Save as Markdown</button>
+      <button class="btn ghost" id="copy-md" type="button">Copy Markdown</button>
+      <button class="btn ghost" id="clear-all" type="button">Clear all answers</button>
+    </div>
+    <p class="note" id="export-status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>Answers stay in this browser on this computer. Clearing browser data deletes them, so export when you finish.</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script id="engine">
+"use strict";
+/* ---------- Data and scoring. No DOM in this block. ---------- */
+
+const PIDS = ["A", "B", "C"];
+
+const PATHS = {
+  A: { name: "AI engineer", short: "AI", desc: "Build AI systems: RAG, custom bots on large data, fine-tuned models, customer-service bots. Later, freelance AI work." },
+  B: { name: "Systems architect", short: "Architect", desc: "Design systems for millions of users, like WhatsApp or YouTube. Grow into a staff engineer who plans the work for others." },
+  C: { name: "EdTech founder", short: "Founder", desc: "Build Malaysia's K-12 AI tutor: every subject, primary to secondary, a personal plan from D to A. Up against Pandai and MC+." }
+};
+
+const PARTS = [
+  { id: "desire", name: "Desire", ask: "What do you really want?" },
+  { id: "energy", name: "Energy", ask: "Would you do this work unpaid?" },
+  { id: "readiness", name: "Readiness", ask: "Can your money, health and time carry it for 3 years?" },
+  { id: "evidence", name: "Evidence", ask: "Where have your hours already gone?" },
+  { id: "values", name: "Values", ask: "Does it pay you in what you value?" },
+  { id: "lenses", name: "Lenses", ask: "INTJ, BaZi, life path 3: a tiebreaker" }
+];
+
+const DEFAULT_WEIGHTS = { desire: 20, energy: 20, readiness: 20, evidence: 15, values: 15, lenses: 10 };
+
+const LENSES = [
+  { name: "MBTI · INTJ", s: { A: 85, B: 85, C: 65 },
+    why: "Systems thinking and solo depth suit both engineering paths. Selling and people work, the core of founding, is the INTJ stretch." },
+  { name: "BaZi · 癸 water, heavy 偏印", s: { A: 75, B: 60, C: 80 },
+    why: "Heavy 偏印 reads as a specialist learner (AI). 偏财 on the month stem and the 甲午 decade from 2028 (伤官生财) favour building your own thing. Officer stars are hidden, so a big-company ladder reads weaker." },
+  { name: "Numerology · life path 3", s: { A: 60, B: 50, C: 85 },
+    why: "The communicator: teaching and expression, the educator and founder side." }
+];
+const LENS_SCORE = {};
+for (const p of PIDS) LENS_SCORE[p] = LENSES.reduce((s, l) => s + l.s[p], 0) / LENSES.length;
+const LENS_ITEM = { id: "__lenses", short: "Lenses: INTJ, BaZi, life path 3", lens: true };
+
+const SECTIONS = [
+  { id: "s1", n: 1, title: "Status now", sub: "Where you stand today: money, time and life plans." },
+  { id: "s2", n: 2, title: "Health & energy", sub: "The body that has to carry the path." },
+  { id: "s3", n: 3, title: "Evidence", sub: "What your hours and money have already chosen." },
+  { id: "s4", n: 4, title: "Free-Saturday test", sub: "A free Saturday. No pay, no one watching. How much would you enjoy 3 hours of this?" },
+  { id: "s5", n: 5, title: "Values & risk", sub: "Rate how important each value is to you in the next 3 years, then answer two risk questions." },
+  { id: "s6", n: 6, title: "Inner truth", sub: "Envy, regret and the life you refuse. Write the true answer, not the impressive one." }
+];
+
+const SCALE_ENDS = { scale: ["Low", "High"], task: ["Dread it", "Lose track of time"], importance: ["Not at all", "Essential"] };
+
+/* Option values are 0–1 per path. A path left out is not affected by that answer. */
+const QUESTIONS = [
+  /* 1. Status now */
+  { id: "runway", s: "s1", part: "readiness", type: "single", short: "Savings runway",
+    text: "If your salary stopped tomorrow, how many months could your savings cover your living costs?",
+    opts: [["Under 3 months", { C: .15 }], ["3–6 months", { C: .4 }], ["6–12 months", { C: .7 }], ["Over 12 months", { C: .95 }]] },
+  { id: "committed", s: "s1", part: "readiness", type: "single", short: "Pay already committed",
+    text: "How much of your monthly pay is spoken for before you spend on yourself (loans, PTPTN, rent, family)?",
+    opts: [["Under 30%", { C: .9 }], ["30–50%", { C: .65 }], ["50–70%", { C: .4 }], ["Over 70%", { C: .15 }]] },
+  { id: "hours", s: "s1", part: "readiness", type: "single", short: "Hours a week to give",
+    text: "How many hours a week could you give your chosen path, if you redirect freelance time and cut other things?",
+    hint: "You freelance about 15 hours a week now.",
+    opts: [["Under 5", { A: .3, B: .5, C: .1 }], ["5–10", { A: .6, B: .65, C: .35 }], ["10–20", { A: .85, B: .75, C: .65 }], ["Over 20", { A: .95, B: .8, C: .9 }]] },
+  { id: "relocate", s: "s1", part: "readiness", type: "single", short: "Move overseas",
+    text: "Would you move to Singapore or overseas for the right role?",
+    hint: "Fewer KL companies run systems for millions of users than Singapore or overseas do.",
+    opts: [["Yes, happily", { A: .9, B: .95, C: .35 }], ["Yes, for a few years", { A: .9, B: .85, C: .6 }], ["Only for remote work", { A: .8, B: .55, C: .85 }], ["No, I stay in Malaysia", { A: .75, B: .5, C: .95 }]] },
+  { id: "lifeplans", s: "s1", part: "readiness", type: "single", short: "Marriage or house in 3 years",
+    text: "Do you plan to marry or buy a house in the next 3 years?",
+    hint: "Banks and wedding budgets both like a steady payslip.",
+    opts: [["Yes", { C: .35 }], ["Maybe", { C: .6 }], ["No", { C: .9 }]] },
+  { id: "family", s: "s1", part: "readiness", type: "single", short: "Family on a startup",
+    text: "If you left a salaried job to build a startup, how would your family react?",
+    opts: [["Supportive", { C: .9 }], ["Worried, but they would accept it", { C: .6 }], ["Strongly against it", { C: .25 }]] },
+  { id: "urgency", s: "s1", part: "readiness", type: "single", short: "Urgency of earning more",
+    text: "How urgent is earning more money in the next 12 months?",
+    opts: [["Critical", { A: .9, B: .55, C: .2 }], ["Important", { A: .85, B: .7, C: .5 }], ["Nice to have", { A: .8, B: .75, C: .9 }]] },
+  { id: "languages", s: "s1", part: "readiness", type: "multi", short: "Languages to teach or sell in",
+    text: "Which languages could you teach or sell in, confidently? Tick all that apply.",
+    hint: "Malaysian school content runs in BM and English. Chinese-school parents buy in Mandarin.",
+    opts: [["English", { C: .3 }], ["Bahasa Melayu", { C: .4 }], ["Mandarin", { C: .3 }], ["None of these well", null, "none"]] },
+
+  /* 2. Health & energy */
+  { id: "sleep", s: "s2", part: "readiness", type: "single", short: "Sleep",
+    text: "On a normal workday, how many hours do you sleep?",
+    opts: [["Under 6", { A: .4, B: .45, C: .25 }], ["6–7", { A: .7, B: .7, C: .6 }], ["7–8", { A: .9, B: .9, C: .9 }], ["Over 8", { A: .9, B: .9, C: .9 }]] },
+  { id: "exercise", s: "s2", part: "readiness", type: "single", short: "Exercise",
+    text: "How often do you exercise for 20 minutes or more?",
+    opts: [["Rarely or never", { A: .5, B: .5, C: .35 }], ["1–2 times a week", { A: .75, B: .75, C: .7 }], ["3 or more times a week", { A: .9, B: .9, C: .9 }]] },
+  { id: "afterwork", s: "s2", part: "readiness", type: "scale", short: "Energy after work",
+    text: "After a full workday, how much energy is left for your own work?", lo: "Empty", hi: "Plenty",
+    map: { A: [.25, .45, .65, .85, .95], B: [.55, .65, .75, .8, .85], C: [.15, .35, .6, .85, .95] } },
+  { id: "burnout", s: "s2", part: "readiness", type: "single", short: "Burnout",
+    text: "In the last 3 months, how often did you feel burnt out (drained, cynical, unable to start)?",
+    opts: [["Never", { A: .9, B: .9, C: .9 }], ["Sometimes", { A: .75, B: .7, C: .6 }], ["Often", { A: .5, B: .45, C: .3 }], ["Most days", { A: .3, B: .25, C: .1 }]] },
+  { id: "peak", s: "s2", part: null, type: "single", short: "Sharpest time",
+    text: "When is your brain sharpest?",
+    hint: "Not scored. This decides when your habits go.",
+    opts: [["Early morning"], ["Late morning"], ["Afternoon"], ["Evening"], ["Late night, after 10pm"]] },
+  { id: "audit", s: "s2", part: "readiness", type: "number", short: "Habit audit score",
+    text: "Your 習慣覺察表 (habit audit) score, if you have done it.",
+    hint: "Optional, 25 to 125. Get it from Habit scoring system.html in this folder. A higher score means a stronger start-stop loop.",
+    min: 25, max: 125,
+    buckets: [[50, { A: .9, B: .9, C: .9 }], [75, { A: .75, B: .8, C: .65 }], [100, { A: .6, B: .7, C: .4 }], [125, { A: .45, B: .55, C: .2 }]] },
+  { id: "condition", s: "s2", part: null, type: "text", short: "Health limits",
+    text: "Any health issue that limits your hours, focus or energy?",
+    hint: "Optional. Not scored.", ph: "None, or describe it briefly." },
+
+  /* 3. Evidence */
+  { id: "hrsA", s: "s3", part: "evidence", type: "single", short: "Hours on AI, last 6 months",
+    text: "In the last 6 months, how many hours did you spend learning or building AI systems (RAG, agents, fine-tuning, AI integrations)?",
+    opts: [["None", { A: 0 }], ["Under 20", { A: .3 }], ["20–100", { A: .65 }], ["Over 100", { A: 1 }]] },
+  { id: "hrsB", s: "s3", part: "evidence", type: "single", short: "Hours on system design, last 6 months",
+    text: "In the last 6 months, how many hours did you spend on system design (books, courses, designing for scale)?",
+    opts: [["None", { B: 0 }], ["Under 20", { B: .3 }], ["20–100", { B: .65 }], ["Over 100", { B: 1 }]] },
+  { id: "hrsC", s: "s3", part: "evidence", type: "single", short: "Hours on the education idea, last 6 months",
+    text: "In the last 6 months, how many hours did you spend on the K-12 education idea (talking to parents or students, content, research, prototypes)?",
+    opts: [["None", { C: 0 }], ["Under 20", { C: .3 }], ["20–100", { C: .65 }], ["Over 100", { C: 1 }]] },
+  { id: "done", s: "s3", part: "evidence", type: "multi", w: 2, short: "Things you have done",
+    text: "Which of these have you actually done? Tick all that apply.",
+    opts: [
+      ["Built a RAG app or chatbot over my own data", { A: 1 }],
+      ["Shipped an AI agent or integration a client paid for", { A: 1, C: .5 }],
+      ["Fine-tuned a model, or tested one against a test set", { A: 1 }],
+      ["Designed a system for 1M+ users on paper (chat app, URL shortener…)", { B: 1 }],
+      ["Worked on a production system with 100k+ users", { B: 1 }],
+      ["Led or mentored another developer", { B: 1, C: .5 }],
+      ["Talked to 5+ parents, students or teachers about learning problems", { C: 1 }],
+      ["Tutored or taught a student", { C: 1 }],
+      ["Made content that got 1,000+ views", { C: 1 }],
+      ["Sold something I built to a stranger", { C: 1, A: .3 }],
+      ["None of these", null, "none"]] },
+  { id: "freelance", s: "s3", part: "evidence", type: "single", short: "What clients pay you for",
+    text: "What do your freelance clients mostly pay you for?",
+    opts: [["Websites and apps, no AI", { A: .3, C: .55 }], ["AI agents and automation", { A: 1, C: .65 }], ["A mix of both", { A: .65, C: .6 }], ["No paying clients yet", { A: .15, C: .15 }]] },
+  { id: "content", s: "s3", part: "evidence", type: "single", short: "What you read for fun",
+    text: "When you watch or read for fun, which topic do you keep coming back to?",
+    opts: [["AI models, agents and research", { A: 1, B: .2, C: .25 }], ["Architecture, scaling and engineering blogs", { A: .2, B: 1, C: .2 }], ["Startups, marketing and education", { A: .25, B: .2, C: 1 }], ["Other", null, "other"]] },
+  { id: "askedfor", s: "s3", part: "evidence", type: "single", short: "What people ask you for",
+    text: "What do people come to you for help with, without you offering?",
+    opts: [["AI tools and automation", { A: 1, B: .25, C: .3 }], ["Hard bugs and how systems fit together", { A: .3, B: 1, C: .2 }], ["Explaining things and studying", { A: .2, B: .2, C: 1 }], ["Nothing in particular", { A: .2, B: .2, C: .2 }]] },
+  { id: "skills", s: "s3", part: "evidence", type: "matrix", w: 1.5, short: "Skills today",
+    text: "Rate your skill today.", lo: "Beginner", hi: "Strong",
+    rows: [
+      ["Python and ML basics", { A: 1 }, "Python/ML"],
+      ["LLM apps: RAG, agents, evals", { A: 1, C: .5 }, "LLM apps"],
+      ["Databases and distributed systems", { B: 1 }, "Distributed systems"],
+      ["Mobile app development", { C: 1 }, "Mobile"],
+      ["Marketing and content", { C: 1 }, "Marketing"],
+      ["Selling and talking to customers", { C: 1, A: .2 }, "Selling"]] },
+  { id: "spent", s: "s3", part: "evidence", type: "multi", short: "What you paid for",
+    text: "In the last year, what have you paid for with your own money? Tick all that apply.",
+    opts: [["AI courses, API credits or GPU time", { A: 1 }], ["System design books or courses", { B: 1 }], ["Business, marketing or sales courses", { C: 1 }], ["Ads, a domain or tools for an education idea", { C: 1 }], ["None of these", null, "none"]] },
+
+  /* 4. Free-Saturday test (paths hidden on purpose) */
+  { id: "t1", s: "s4", part: "energy", type: "task", path: "A", short: "Saturday: fix a chatbot's retrieval",
+    text: "Debug why a chatbot gives wrong answers, and fix the retrieval until it is right." },
+  { id: "t2", s: "s4", part: "energy", type: "task", path: "B", short: "Saturday: design WhatsApp's message delivery",
+    text: "Design how WhatsApp delivers messages to 2 billion users: queues, storage, failover." },
+  { id: "t3", s: "s4", part: "energy", type: "task", path: "C", short: "Saturday: interview 5 parents",
+    text: "Interview 5 parents about why their child is stuck at a D in Maths, and find the real pain." },
+  { id: "t4", s: "s4", part: "energy", type: "task", path: "B", short: "Saturday: fix a slow database",
+    text: "Find out why a database slows down at 10 million rows, and fix it with indexes, caching or sharding." },
+  { id: "t5", s: "s4", part: "energy", type: "task", path: "C", short: "Saturday: make 3 study videos",
+    text: "Make 3 short videos explaining a Form 4 topic, and see which one gets views." },
+  { id: "t6", s: "s4", part: "energy", type: "task", path: "A", short: "Saturday: fine-tune a model",
+    text: "Fine-tune a small model on 5,000 customer-service chats, and measure whether it beats the original." },
+  { id: "t7", s: "s4", part: "energy", type: "task", path: "C", short: "Saturday: pitch a parent",
+    text: "Pitch a RM30/month study plan to a parent and handle their objections." },
+  { id: "t8", s: "s4", part: "energy", type: "task", path: "A", short: "Saturday: rebuild an AI paper",
+    text: "Read a new AI paper and rebuild its main idea in code." },
+  { id: "t9", s: "s4", part: "energy", type: "task", path: "B", short: "Saturday: lead juniors through a design",
+    text: "Write a design doc, walk two junior developers through it, then review their code." },
+
+  /* 5. Values & risk. Importance 1 = weight 0, 5 = weight 4. */
+  { id: "v_income", s: "s5", part: "values", type: "importance", short: "Value: stable income",
+    text: "Stable, predictable income", prof: { A: .8, B: .9, C: .2 } },
+  { id: "v_control", s: "s5", part: "values", type: "importance", short: "Value: control over my time",
+    text: "Control: my own time and decisions, no boss above me", prof: { A: .5, B: .2, C: 1 } },
+  { id: "v_impact", s: "s5", part: "values", type: "importance", short: "Value: changing students' lives",
+    text: "Seeing my work change students' and families' lives", prof: { A: .35, B: .25, C: 1 } },
+  { id: "v_mastery", s: "s5", part: "values", type: "importance", short: "Value: technical mastery",
+    text: "Deep mastery of a hard technical craft", prof: { A: .95, B: .95, C: .35 } },
+  { id: "v_lead", s: "s5", part: "values", type: "importance", short: "Value: leading a team",
+    text: "Leading people and building a team", prof: { A: .3, B: .75, C: .9 } },
+  { id: "v_aiproof", s: "s5", part: "values", type: "importance", short: "Value: work AI can't replace",
+    text: "Work that AI can't easily replace", prof: { A: .9, B: .65, C: .5 } },
+  { id: "r18", s: "s5", part: "values", type: "single", w: 2, short: "18 months without salary",
+    text: "Imagine 18 months with no salary, building something that might fail. How do you feel?",
+    opts: [["Excited, I'd do it", { A: .55, B: .45, C: 1 }], ["Nervous but willing", { A: .7, B: .65, C: .7 }], ["I'd hate it", { A: .85, B: .85, C: .2 }]] },
+  { id: "bet", s: "s5", part: "values", type: "single", w: 2, short: "Guaranteed pay or upside",
+    text: "Pick one, for the next 3 years.",
+    opts: [["RM8,000 a month, guaranteed", { A: .8, B: .85, C: .2 }], ["A 1-in-5 chance at RM80,000 a month, otherwise RM3,000", { A: .5, B: .35, C: 1 }]] },
+
+  /* 6. Inner truth */
+  { id: "tuesday", s: "s6", part: "desire", type: "single", w: 1.5, short: "Your ideal Tuesday",
+    text: "It is an ordinary Tuesday, 3 years from now, and you love your life. What are you doing at 10am?",
+    opts: [["Training and testing an AI model that is almost good enough", { A: 1, B: .15, C: .2 }], ["In a design review, deciding how a system survives 10× growth", { A: .15, B: 1, C: .15 }], ["Reading last night's sign-ups and planning the next feature with my team", { A: .2, B: .15, C: 1 }], ["Working from a café on my own clients' AI projects", { A: .75, B: .1, C: .45 }], ["Other", null, "other"]] },
+  { id: "envy", s: "s6", part: "desire", type: "single", short: "Whose life you envy",
+    text: "Whose life do you envy most? Envy points at what you want.",
+    opts: [["An AI engineer at a top lab or startup, paid well to build models", { A: 1, B: .2, C: .2 }], ["A staff engineer at Google or Grab who designs for millions", { A: .2, B: 1, C: .15 }], ["A founder whose app thousands of students use", { A: .2, B: .15, C: 1 }], ["Anyone with free time and passive income, whatever the job", { A: .45, B: .1, C: .6 }], ["Other", null, "other"]] },
+  { id: "regret", s: "s6", part: "desire", type: "single", w: 1.5, short: "Regret at 40",
+    text: "At 40, which regret would hurt most?",
+    opts: [["I used AI my whole career but never learned to build it", { A: 1, B: .2, C: .2 }], ["I never worked at real scale or led engineers", { A: .15, B: 1, C: .2 }], ["I never tried to build my own company", { A: .15, B: .1, C: 1 }], ["Other", null, "other"]] },
+  { id: "million", s: "s6", part: "desire", type: "single", w: 2, short: "The RM1 million choice",
+    text: "Someone gives you RM1 million, tax-free, on one condition: you spend the next 3 years on one path. Which one?",
+    hint: "Money is off the table. What is left is what you want.",
+    opts: [["AI engineer", { A: 1, B: .1, C: .1 }], ["Systems architect", { A: .1, B: 1, C: .1 }], ["EdTech founder", { A: .1, B: .1, C: 1 }], ["Other", null, "other"]] },
+  { id: "unseen", s: "s6", part: "desire", type: "single", short: "Work you'd do unseen",
+    text: "Which work would you still do if no one ever saw it or praised it?",
+    opts: [["Making an AI system smarter", { A: 1, B: .2, C: .15 }], ["Making a system faster and unbreakable", { A: .2, B: 1, C: .1 }], ["Helping a struggling student finally get it", { A: .1, B: .1, C: 1 }], ["Other", null, "other"]] },
+  { id: "gut", s: "s6", part: "desire", type: "matrix", w: 2, short: "Gut check",
+    text: "Say each sentence out loud. How true does it feel?", lo: "Fake", hi: "That's me",
+    rows: [["I am an AI engineer.", { A: 1 }, "AI engineer"], ["I am a systems architect.", { B: 1 }, "Architect"], ["I am the founder of an AI tutoring company.", { C: 1 }, "Founder"]] },
+  { id: "antivision", s: "s6", part: null, type: "text", short: "Anti-vision",
+    text: "Anti-vision: if nothing changes, describe an ordinary Tuesday when you are 35. Be specific.",
+    ph: "Where you wake up, what you do at work, what you feel at 11pm…" },
+  { id: "protect", s: "s6", part: null, type: "text", short: "What confusion protects",
+    text: "What does staying confused about your direction protect you from?" },
+  { id: "believe", s: "s6", part: null, type: "text", short: "Belief needed",
+    text: "What would you have to believe about yourself for your chosen life to feel normal?" },
+  { id: "refuse", s: "s6", part: null, type: "text", short: "What you refuse",
+    text: "One sentence: what do you refuse to let your life become?" },
+  { id: "building", s: "s6", part: null, type: "text", short: "What you're building",
+    text: "One sentence: what are you building toward?" }
+];
+
+const IDENTITY = {
+  A: "I am an AI engineer: I build AI, not just use it, and I trust my own judgement.",
+  B: "I am a systems architect: I design systems millions can rely on, and I lead the engineers who build them.",
+  C: "I am a founder: I am building Malaysia's AI tutor, so any student can follow a plan from D to A."
+};
+
+const BRIDGE = {
+  AB: "Keep system design as a supporting skill. AI systems at scale need it, and one design problem a week is enough.",
+  AC: "Run the education idea as a small experiment beside your AI work, one test a quarter. Let real users, not hope, decide when it becomes your identity.",
+  BA: "Make AI your edge as an architect. Model serving, vector databases and AI infrastructure are a growing share of large systems.",
+  BC: "Park the founder path. Re-check it at your 3-year review, with savings and experience at scale behind you.",
+  CA: "Your AI engineering is the product's engine. The gap is customers and marketing: talk to 5 parents before you write code.",
+  CB: "You can build systems that scale. The gap is customers and marketing: talk to 5 parents before you write code."
+};
+
+function pick(o) {
+  return { A: o && o.A != null ? o.A : null, B: o && o.B != null ? o.B : null, C: o && o.C != null ? o.C : null };
+}
+
+function isAnswered(q, a, partialOk) {
+  if (a == null) return false;
+  switch (q.type) {
+    case "text": return typeof a === "string" && a.trim().length > 0;
+    case "multi": return Array.isArray(a) && a.length > 0;
+    case "matrix": {
+      if (typeof a !== "object") return false;
+      const n = q.rows.filter((r, i) => a[i] != null).length;
+      return partialOk ? n > 0 : n === q.rows.length;
+    }
+    case "number": return a !== "" && Number.isFinite(Number(a));
+    case "single": return Number.isInteger(a) && a >= 0 && a < q.opts.length;
+    default: return Number.isInteger(a) && a >= 1 && a <= 5;
+  }
+}
+
+/* Per-path values (0–1 or null) and the item's weight, or null if not scored. */
+function itemValues(q, a) {
+  if (!q.part || !isAnswered(q, a, true)) return null;
+  const w = q.w || 1;
+  switch (q.type) {
+    case "single": return q.opts[a][1] ? { vals: pick(q.opts[a][1]), w } : null;
+    case "scale": return { vals: { A: q.map.A ? q.map.A[a - 1] : null, B: q.map.B ? q.map.B[a - 1] : null, C: q.map.C ? q.map.C[a - 1] : null }, w };
+    case "task": { const vals = { A: null, B: null, C: null }; vals[q.path] = (a - 1) / 4; return { vals, w }; }
+    case "importance": return { vals: pick(q.prof), w: a - 1 };
+    case "number": {
+      const n = Number(a);
+      const b = q.buckets.find(x => n <= x[0]) || q.buckets[q.buckets.length - 1];
+      return { vals: pick(b[1]), w };
+    }
+    case "multi": {
+      const vals = {};
+      for (const p of PIDS) {
+        let tot = 0, got = 0;
+        q.opts.forEach((o, i) => { const v = o[1] && o[1][p]; if (v) { tot += v; if (a.includes(i)) got += v; } });
+        vals[p] = tot ? got / tot : null;
+      }
+      return { vals, w };
+    }
+    case "matrix": {
+      const vals = {};
+      for (const p of PIDS) {
+        let tot = 0, got = 0;
+        q.rows.forEach((r, i) => { const v = r[1][p]; const x = a[i]; if (v && x != null) { tot += v; got += v * (x - 1) / 4; } });
+        vals[p] = tot ? got / tot : null;
+      }
+      return { vals, w };
+    }
+  }
+  return null;
+}
+
+/* Part scores (0–100, null if no data) and weighted totals. exclude = a question id, or "__lenses". */
+function compute(answers, weights, exclude) {
+  const acc = {};
+  for (const pt of PARTS) acc[pt.id] = { A: [0, 0], B: [0, 0], C: [0, 0] };
+  for (const q of QUESTIONS) {
+    if (!q.part || q.id === exclude) continue;
+    const r = itemValues(q, answers[q.id]);
+    if (!r || r.w <= 0) continue;
+    for (const p of PIDS) {
+      const v = r.vals[p];
+      if (v == null) continue;
+      acc[q.part][p][0] += r.w * v;
+      acc[q.part][p][1] += r.w;
+    }
+  }
+  const part = {};
+  for (const pt of PARTS) {
+    part[pt.id] = {};
+    for (const p of PIDS) {
+      if (pt.id === "lenses") part[pt.id][p] = exclude === "__lenses" ? null : LENS_SCORE[p];
+      else { const [n, d] = acc[pt.id][p]; part[pt.id][p] = d > 0 ? (n / d) * 100 : null; }
+    }
+  }
+  const wsum = PARTS.reduce((s, pt) => s + (weights[pt.id] || 0), 0);
+  const total = {};
+  for (const p of PIDS) {
+    total[p] = wsum > 0
+      ? PARTS.reduce((s, pt) => s + (weights[pt.id] || 0) * (part[pt.id][p] == null ? 50 : part[pt.id][p]), 0) / wsum
+      : 0;
+  }
+  return { part, total, wsum };
+}
+
+function rankOf(total) {
+  return PIDS.slice().sort((x, y) => total[y] - total[x] || PIDS.indexOf(x) - PIDS.indexOf(y));
+}
+
+function verdictOf(m) {
+  return m >= 8 ? "Clear winner" : m >= 3 ? "Leaning" : "Close call";
+}
+
+/* Full result: ranking, margin, the answers that moved it, and the drop-one-part checks. */
+function analyse(answers, weights) {
+  const base = compute(answers, weights);
+  const order = rankOf(base.total);
+  const W = order[0], R = order[1], T = order[2];
+  const margin = base.total[W] - base.total[R];
+  const deltas = [];
+  for (const q of QUESTIONS) {
+    if (!q.part || !(weights[q.part] > 0) || !itemValues(q, answers[q.id])) continue;
+    const t = compute(answers, weights, q.id).total;
+    deltas.push({ q, d: margin - (t[W] - t[R]) });
+  }
+  if (weights.lenses > 0) {
+    const t = compute(answers, weights, "__lenses").total;
+    deltas.push({ q: LENS_ITEM, d: margin - (t[W] - t[R]) });
+  }
+  const pushed = deltas.filter(x => x.d > 0.05).sort((a, b) => b.d - a.d).slice(0, 5);
+  const against = deltas.filter(x => x.d < -0.05).sort((a, b) => a.d - b.d).slice(0, 3);
+  const checks = [];
+  for (const pt of PARTS) {
+    if (!(weights[pt.id] > 0)) continue;
+    const c = compute(answers, Object.assign({}, weights, { [pt.id]: 0 }));
+    if (c.wsum <= 0) continue;
+    const win = rankOf(c.total)[0];
+    checks.push({ part: pt, win, holds: win === W });
+  }
+  return { part: base.part, total: base.total, wsum: base.wsum, order, W, R, T, margin, verdict: verdictOf(margin), pushed, against, checks };
+}
+
+function answerText(q, a, full) {
+  if (!isAnswered(q, a, true)) return "No answer";
+  switch (q.type) {
+    case "single": return q.opts[a][0];
+    case "scale": case "task": case "importance": {
+      const ends = q.lo ? [q.lo, q.hi] : SCALE_ENDS[q.type];
+      return `${a} of 5` + (a === 1 ? ` (${ends[0]})` : a === 5 ? ` (${ends[1]})` : "");
+    }
+    case "number": return String(a);
+    case "text": return String(a).trim();
+    case "multi": return a.map(i => q.opts[i][0]).join("; ");
+    case "matrix": return q.rows.map((r, i) => `${full ? r[0].replace(/\.$/, "") + ":" : r[2] || r[0]} ${a[i] != null ? a[i] : "–"}`).join(full ? "; " : " · ");
+  }
+  return "";
+}
+</script>
+
+<script>
+"use strict";
+/* ---------- Page ---------- */
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const KEY = "identity-questionnaire-v1";
+  const QMAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+  const CHIP = { s1: "Status", s2: "Health", s3: "Evidence", s4: "Saturday", s5: "Values", s6: "Inner truth" };
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else e.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const k of kids.flat()) {
+      if (k == null || k === false) continue;
+      e.append(typeof k === "object" ? k : document.createTextNode(String(k)));
+    }
+    return e;
+  }
+  const fmt1 = x => (Math.round(x * 10) / 10).toFixed(1);
+  const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+  const pname = p => PATHS[p].name;
+  const otherIndex = q => (q.type === "single" ? q.opts.findIndex(o => o[2] === "other") : -1);
+  const otherText = q => String((state.other && state.other[q.id]) || "").trim();
+  /* "Other" counts as answered once something is typed. It is never scored; Claude reads the text. */
+  function answered(q) {
+    const a = state.answers[q.id];
+    if (!isAnswered(q, a)) return false;
+    const oi = otherIndex(q);
+    return !(oi >= 0 && a === oi && !otherText(q));
+  }
+  const answeredCount = () => QUESTIONS.filter(answered).length;
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  /* ---- State, saved in localStorage ---- */
+  let storageOk = true;
+  try { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); } catch (e) { storageOk = false; }
+  const state = (function () {
+    const base = { answers: {}, other: {}, weights: Object.assign({}, DEFAULT_WEIGHTS), identity: "", identityEdited: false, revealed: false };
+    if (!storageOk) return base;
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") {
+        return Object.assign(base, s, {
+          answers: s.answers && typeof s.answers === "object" ? s.answers : {},
+          other: s.other && typeof s.other === "object" ? s.other : {},
+          weights: Object.assign({}, DEFAULT_WEIGHTS, s.weights || {})
+        });
+      }
+    } catch (e) { /* start fresh */ }
+    return base;
+  })();
+
+  let saveTimer = 0, flashTimer = 0;
+  function save(now) {
+    clearTimeout(saveTimer);
+    const run = () => {
+      if (!storageOk) return;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); flash("Saved"); }
+      catch (e) { storageOk = false; $("#storage-warn").hidden = false; flash("Not saved"); }
+    };
+    if (now) run(); else saveTimer = setTimeout(run, 300);
+  }
+  function flash(t) {
+    const s = $("#saved");
+    s.textContent = t;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { s.textContent = storageOk ? "Autosave on" : "Not saving"; }, 1400);
+  }
+
+  /* ---- Tooltip: enhances, never gates (every value is also printed) ---- */
+  const tip = $("#tip");
+  function bindTip(node, lines) {
+    node.setAttribute("tabindex", "0");
+    const show = () => {
+      tip.replaceChildren(el("strong", { text: lines[0] }), ...lines.slice(1).map(l => el("span", { text: l })));
+      tip.hidden = false;
+      const r = node.getBoundingClientRect();
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+      let y = r.top - h - 8;
+      if (y < 8) y = r.bottom + 8;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    };
+    const hide = () => { tip.hidden = true; };
+    node.addEventListener("pointerenter", show);
+    node.addEventListener("pointerleave", hide);
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", hide);
+  }
+  window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  /* ---- Static parts ---- */
+  function buildIntro() {
+    const box = $("#paths");
+    for (const p of PIDS) {
+      box.append(el("article", { class: "path", style: `--c:var(--${p})` },
+        el("div", { class: "letter", "aria-hidden": "true", text: p }),
+        el("h3", { text: pname(p) }),
+        el("p", { text: PATHS[p].desc })));
+    }
+    const tb = $("#how-body");
+    for (const pt of PARTS) {
+      tb.append(el("tr", null, el("td", { text: pt.name }), el("td", { text: DEFAULT_WEIGHTS[pt.id] + "%" }), el("td", { class: "muted", text: pt.ask })));
+    }
+  }
+
+  function buildChips() {
+    const box = $("#chips");
+    for (const s of SECTIONS) box.append(el("a", { class: "chip", href: "#" + s.id, id: "chip-" + s.id }));
+    box.append(el("a", { class: "chip", href: "#result", text: "Result" }));
+    const next = el("button", { class: "next", type: "button", text: "Next unanswered" });
+    next.addEventListener("click", nextUnanswered);
+    $("#count").after(next);
+  }
+
+  function nextUnanswered() {
+    const q = QUESTIONS.find(x => !answered(x));
+    const target = q ? $("#q-" + q.id) : $("#result");
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: q ? "center" : "start" });
+    if (q) { const f = $(".other-in:not([hidden])", target) || $("input, textarea", target); if (f) f.focus({ preventScroll: true }); }
+  }
+
+  /* ---- Questions ---- */
+  function scale(name, ends, labelledby) {
+    const btns = el("div", { class: "scale-btns" });
+    for (let i = 1; i <= 5; i++) {
+      const label = i === 1 ? `1, ${ends[0]}` : i === 5 ? `5, ${ends[1]}` : String(i);
+      btns.append(el("label", { class: "opt sc" },
+        el("input", { type: "radio", name, value: i, "aria-label": label }),
+        el("span", { "aria-hidden": "true", text: String(i) })));
+    }
+    return el("div", { class: "scale", role: labelledby ? "radiogroup" : null, "aria-labelledby": labelledby || null },
+      btns,
+      el("div", { class: "scale-ends", "aria-hidden": "true" }, el("span", { text: ends[0] }), el("span", { text: ends[1] })));
+  }
+
+  function renderQ(q, n) {
+    const fs = el("fieldset", { class: "q", id: "q-" + q.id, "data-q": q.id });
+    fs.append(el("legend", null,
+      el("span", { class: "qn", "aria-hidden": "true", text: String(n) }),
+      el("span", { class: "qt", id: "qt-" + q.id, text: q.text })));
+    if (q.hint) fs.append(el("p", { class: "hint", text: q.hint }));
+    const body = el("div", { class: "qb" });
+    const ends = q.lo ? [q.lo, q.hi] : SCALE_ENDS[q.type];
+    switch (q.type) {
+      case "single":
+      case "multi": {
+        const stack = q.opts.some(o => o[0].length > 28);
+        const box = el("div", { class: "opts" + (stack ? " stack" : "") });
+        q.opts.forEach((o, i) => box.append(el("label", { class: "opt" },
+          el("input", { type: q.type === "multi" ? "checkbox" : "radio", name: q.id, value: i }),
+          el("span", { text: o[0] }))));
+        body.append(box);
+        if (otherIndex(q) >= 0) {
+          body.append(el("input", { type: "text", class: "other-in", name: q.id + "__other", maxlength: 500, hidden: true,
+            placeholder: "Type your own answer", "aria-label": "Your own answer" }));
+        }
+        break;
+      }
+      case "scale": case "task": case "importance":
+        body.append(scale(q.id, ends));
+        break;
+      case "matrix":
+        q.rows.forEach((r, i) => {
+          const lid = `${q.id}-r${i}`;
+          body.append(el("div", { class: "mrow" }, el("div", { class: "mlabel", id: lid, text: r[0] }), scale(`${q.id}__${i}`, ends, lid)));
+        });
+        break;
+      case "number":
+        body.append(el("input", { type: "number", class: "num", name: q.id, min: q.min, max: q.max, step: 1, inputmode: "numeric", placeholder: `${q.min}–${q.max}`, "aria-labelledby": "qt-" + q.id }));
+        break;
+      case "text":
+        body.append(el("textarea", { class: "ta", name: q.id, rows: 3, placeholder: q.ph || "Write freely. Only you and Claude will read this.", "aria-labelledby": "qt-" + q.id }));
+        break;
+    }
+    fs.append(body);
+    return fs;
+  }
+
+  const form = $("#quiz");
+  function buildQuiz() {
+    let n = 0;
+    for (const s of SECTIONS) {
+      const sec = el("section", { class: "section", id: s.id, "aria-labelledby": s.id + "-h" },
+        el("div", { class: "sec-head" },
+          el("span", { class: "sec-n", "aria-hidden": "true", text: String(s.n) }),
+          el("div", null, el("h2", { id: s.id + "-h", text: s.title }), el("p", { class: "sec-sub", text: s.sub }))));
+      for (const q of QUESTIONS) if (q.s === s.id) sec.append(renderQ(q, ++n));
+      form.append(sec);
+    }
+  }
+
+  form.addEventListener("submit", e => e.preventDefault());
+  form.addEventListener("change", e => {
+    const t = e.target, fs = t.closest("[data-q]");
+    if (!fs) return;
+    const q = QMAP[fs.dataset.q];
+    if (t.type === "radio") {
+      if (q.type === "matrix") {
+        const row = t.name.split("__")[1];
+        const cur = Object.assign({}, state.answers[q.id] || {});
+        cur[row] = Number(t.value);
+        state.answers[q.id] = cur;
+      } else {
+        state.answers[q.id] = Number(t.value);
+        const oin = $(".other-in", fs);
+        if (oin) {
+          const isOther = Number(t.value) === otherIndex(q);
+          oin.hidden = !isOther;
+          if (isOther) oin.focus();
+        }
+      }
+    } else if (t.type === "checkbox") {
+      const boxes = $$("input[type=checkbox]", fs);
+      const none = q.opts.findIndex(o => o[2] === "none");
+      const i = Number(t.value);
+      if (t.checked && none >= 0) {
+        if (i === none) boxes.forEach(b => { if (Number(b.value) !== none) b.checked = false; });
+        else boxes[none].checked = false;
+      }
+      state.answers[q.id] = boxes.filter(b => b.checked).map(b => Number(b.value));
+    } else if (t.type === "number") {
+      if (t.value === "") state.answers[q.id] = null;
+      else {
+        const v = Math.max(q.min, Math.min(q.max, Math.round(Number(t.value))));
+        if (Number.isFinite(v)) { state.answers[q.id] = v; t.value = v; }
+      }
+    } else return;
+    progress();
+    save();
+    renderResults();
+  });
+  form.addEventListener("input", e => {
+    const t = e.target, fs = t.closest("[data-q]");
+    if (!fs) return;
+    if (t.tagName === "TEXTAREA") state.answers[fs.dataset.q] = t.value;
+    else if (t.classList.contains("other-in")) state.other[fs.dataset.q] = t.value;
+    else return;
+    progress();
+    save();
+  });
+
+  function restore() {
+    for (const q of QUESTIONS) {
+      const a = state.answers[q.id];
+      if (a == null) continue;
+      const fs = $("#q-" + q.id);
+      if (q.type === "multi") {
+        if (Array.isArray(a)) a.forEach(i => { const b = $(`input[value="${i}"]`, fs); if (b) b.checked = true; });
+      } else if (q.type === "matrix") {
+        Object.entries(a).forEach(([row, v]) => { const b = $(`input[name="${q.id}__${row}"][value="${v}"]`, fs); if (b) b.checked = true; });
+      } else if (q.type === "number") {
+        $("input", fs).value = a;
+      } else if (q.type === "text") {
+        $("textarea", fs).value = a;
+      } else {
+        const b = $(`input[name="${q.id}"][value="${a}"]`, fs);
+        if (b) b.checked = true;
+      }
+    }
+    for (const q of QUESTIONS) {
+      const oin = $(".other-in", $("#q-" + q.id));
+      if (!oin) continue;
+      oin.value = (state.other && state.other[q.id]) || "";
+      oin.hidden = state.answers[q.id] !== otherIndex(q);
+    }
+  }
+
+  function progress() {
+    let done = 0;
+    const per = {};
+    for (const q of QUESTIONS) {
+      const ok = answered(q);
+      if (ok) done++;
+      const s = per[q.s] || (per[q.s] = [0, 0]);
+      s[1]++;
+      if (ok) s[0]++;
+      $("#q-" + q.id).classList.toggle("done", ok);
+    }
+    $("#progress-fill").style.width = (done / QUESTIONS.length) * 100 + "%";
+    $("#progressbar").setAttribute("aria-valuenow", String(done));
+    $("#count").textContent = `${done} / ${QUESTIONS.length}`;
+    for (const s of SECTIONS) {
+      const c = $("#chip-" + s.id), [a, b] = per[s.id];
+      c.replaceChildren(el("b", { text: String(s.n) }), `${CHIP[s.id]} ${a}/${b}`);
+      c.classList.toggle("full", a === b);
+    }
+  }
+
+  /* ---- Weights ---- */
+  function buildWeights() {
+    const box = $("#weights-rows");
+    for (const pt of PARTS) {
+      const id = "w-" + pt.id;
+      const inp = el("input", { type: "range", id, min: 0, max: 40, step: 5, value: state.weights[pt.id] });
+      inp.addEventListener("input", () => {
+        state.weights[pt.id] = Number(inp.value);
+        weightOutputs();
+        save();
+        renderResults();
+      });
+      box.append(el("div", { class: "wrow" }, el("label", { for: id, text: pt.name }), inp, el("output", { for: id, id: id + "-o" })));
+    }
+    $("#weights-reset").addEventListener("click", () => {
+      state.weights = Object.assign({}, DEFAULT_WEIGHTS);
+      for (const pt of PARTS) $("#w-" + pt.id).value = String(DEFAULT_WEIGHTS[pt.id]);
+      weightOutputs();
+      save();
+      renderResults();
+    });
+    weightOutputs();
+  }
+  function weightOutputs() {
+    const sum = PARTS.reduce((s, p) => s + state.weights[p.id], 0);
+    for (const pt of PARTS) $("#w-" + pt.id + "-o").textContent = (sum ? Math.round((state.weights[pt.id] / sum) * 100) : 0) + "%";
+  }
+
+  /* ---- Results ---- */
+  function pathHead(p) {
+    return [el("span", { class: "sw", "aria-hidden": "true", style: `--c:var(--${p})` }), " ",
+      el("span", { class: "long", text: pname(p) }), el("span", { class: "short", text: PATHS[p].short })];
+  }
+
+  function meterRow(p, score, rank) {
+    const track = el("div", { class: "m-track", role: "img", "aria-label": `${pname(p)}: ${fmt1(score)} out of 100` },
+      el("div", { class: "m-fill", style: `width:${Math.max(0, Math.min(100, score))}%` }));
+    bindTip(track, [fmt1(score), pname(p), `Rank ${rank} of 3`]);
+    return el("div", { class: "meter", role: "listitem", style: `--c:var(--${p})` },
+      el("div", { class: "m-name" }, el("span", { class: "sw", "aria-hidden": "true" }), el("span", { text: pname(p) })),
+      track,
+      el("div", { class: "m-val", text: fmt1(score) }));
+  }
+
+  function reasonList(items, empty) {
+    if (!items.length) return el("p", { class: "muted small", text: empty });
+    const ol = el("ol", { class: "reasons" });
+    for (const x of items) {
+      const ans = x.q.lens ? "Claude's reading of the three lenses" : clip(answerText(x.q, state.answers[x.q.id]), 80);
+      ol.append(el("li", null,
+        el("span", { class: "r-q", text: x.q.short }),
+        el("span", { class: "r-a", text: ans }),
+        el("span", { class: "r-d", text: "+" + fmt1(Math.abs(x.d)) })));
+    }
+    return ol;
+  }
+
+  function renderResults() {
+    const n = answeredCount();
+    $("#reveal").hidden = state.revealed;
+    $$(".res-static").forEach(x => { x.hidden = !state.revealed; });
+    $("#reveal-count").textContent = `You've answered ${n} of ${QUESTIONS.length} questions.`;
+    if (!state.revealed) return;
+
+    const main = $("#res-main"), why = $("#res-why");
+    main.replaceChildren();
+    why.replaceChildren();
+    tip.hidden = true;
+    const r = analyse(state.answers, state.weights);
+    if (r.wsum <= 0) {
+      main.append(el("div", { class: "card" }, el("p", { text: "Set at least one weight above 0% to get a result." })));
+      return;
+    }
+    const holds = r.checks.filter(c => c.holds).length;
+
+    /* Headline and totals */
+    const head = el("div", { class: "card" },
+      el("p", { class: "eyebrow", text: "Your identity for the next 3 years" }),
+      el("h3", { class: "winner", style: `--c:var(--${r.W})` }, el("span", { class: "sw", "aria-hidden": "true" }), el("span", { text: pname(r.W) })),
+      el("p", { class: "verdict" }, el("b", { text: r.verdict }), ` · ${fmt1(r.margin)} points ahead of ${pname(r.R)} · holds in ${holds} of ${r.checks.length} checks`));
+    if (n < 40) head.append(el("p", { class: "warn", text: `You've answered ${n} of ${QUESTIONS.length}. Unanswered parts count as 50, so answer the rest for a steadier result.` }));
+    const meters = el("div", { role: "list", "aria-label": "Total score per path, out of 100" });
+    r.order.forEach((p, i) => meters.append(meterRow(p, r.total[p], i + 1)));
+    head.append(meters);
+    main.append(head);
+
+    /* Part-by-part table (also the table view of the chart) */
+    const table = el("table", { class: "parts" });
+    table.append(el("thead", null, el("tr", null,
+      el("th", { scope: "col", text: "Part" }), el("th", { scope: "col", class: "w", text: "Weight" }),
+      ...PIDS.map(p => el("th", { scope: "col" }, pathHead(p))))));
+    const tb = el("tbody");
+    for (const pt of PARTS) {
+      const wp = (state.weights[pt.id] / r.wsum) * 100;
+      const tr = el("tr", null,
+        el("th", { scope: "row" },
+          el("span", { class: "pn" }, pt.name, el("span", { class: "pw", text: ` · ${Math.round(wp)}%` })),
+          el("span", { class: "pa", text: pt.ask })),
+        el("td", { class: "w", text: Math.round(wp) + "%" }));
+      for (const p of PIDS) {
+        const v = r.part[pt.id][p];
+        const td = el("td", { class: "cell", style: `--c:var(--${p})` });
+        if (v == null) {
+          td.append(el("span", { class: "nv muted", text: "–" }));
+          bindTip(td, ["No answers yet", `${pname(p)} · ${pt.name}`, "Counts as 50 until you answer"]);
+        } else {
+          td.append(el("span", { class: "nv", text: String(Math.round(v)) }),
+            el("span", { class: "mini", "aria-hidden": "true" }, el("i", { style: `width:${Math.max(0, Math.min(100, v))}%` })));
+          bindTip(td, [`${Math.round(v)} / 100`, `${pname(p)} · ${pt.name}`, `Adds ${fmt1((v * wp) / 100)} points at ${Math.round(wp)}% weight`]);
+        }
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    table.append(tb, el("tfoot", null, el("tr", null,
+      el("th", { scope: "row", text: "Total" }), el("td", { class: "w", text: "100%" }),
+      ...PIDS.map(p => el("td", { class: "cell", text: fmt1(r.total[p]) })))));
+    main.append(el("div", { class: "card" },
+      el("h4", { text: "Part by part" }),
+      el("p", { class: "muted small", text: "Each part scores 0 to 100. Hover over a cell, or tab to it, to see how many points it adds." }),
+      el("div", { class: "tscroll" }, table)));
+
+    /* What moved it */
+    why.append(el("div", { class: "card" },
+      el("div", { class: "two" },
+        el("div", null, el("h4", { text: `What pushed ${pname(r.W)} ahead` }), reasonList(r.pushed, "No single answer stood out.")),
+        el("div", null, el("h4", { text: `What argued for ${pname(r.R)}` }), reasonList(r.against, "Nothing argued for it."))),
+      el("p", { class: "note", text: "Points show how much each answer widened, or narrowed, the gap between your top two paths." })));
+
+    /* Robustness */
+    const ul = el("ul", { class: "checks" });
+    for (const c of r.checks) {
+      ul.append(el("li", null,
+        el("span", { class: "mark", "aria-hidden": "true", text: c.holds ? "✓" : "✗" }),
+        el("span", { text: c.holds ? `Without ${c.part.name}: ${pname(r.W)} still wins` : `Without ${c.part.name}: ${pname(c.win)} wins instead` })));
+    }
+    why.append(el("div", { class: "card" },
+      el("h4", { text: "Does it hold?" }),
+      el("p", { class: "muted small", text: `Each check drops one part and scores again. ${pname(r.W)} still wins in ${holds} of ${r.checks.length}.` }),
+      ul));
+
+    /* Lenses */
+    const lw = Math.round((state.weights.lenses / r.wsum) * 100);
+    const lt = el("table", { class: "lens" });
+    lt.append(el("thead", null, el("tr", null, el("th", { scope: "col", text: "Lens" }), ...PIDS.map(p => el("th", { scope: "col", class: "n" }, pathHead(p))))));
+    const lb = el("tbody");
+    for (const l of LENSES) {
+      lb.append(el("tr", null,
+        el("th", { scope: "row" }, el("span", { class: "pn", text: l.name }), el("span", { class: "lens-why", text: l.why })),
+        ...PIDS.map(p => el("td", { class: "n", text: String(l.s[p]) }))));
+    }
+    lt.append(lb, el("tfoot", null, el("tr", null, el("th", { scope: "row", text: "Average" }), ...PIDS.map(p => el("td", { class: "n", text: fmt1(LENS_SCORE[p]) })))));
+    why.append(el("div", { class: "card" },
+      el("h4", { text: `The lenses · ${lw}% of the score` }),
+      el("p", { class: "muted small", text: "Reflection tools, not evidence. Each score is Claude's reading of the lens, not a calculation. Chart: 辛巳 · 丁酉 · 癸巳 · 癸丑; next luck pillar 甲午 from Feb 2028. Full reading in Machine / Personality profile.md." }),
+      el("div", { class: "tscroll" }, lt)));
+
+    /* Identity line */
+    const box = $("#identity");
+    if (!state.identityEdited) { box.value = IDENTITY[r.W]; state.identity = box.value; }
+    else if (document.activeElement !== box) box.value = state.identity;
+    $("#bridge").replaceChildren(el("b", { text: `Runner-up: ${pname(r.R)}. ` }), BRIDGE[r.W + r.R]);
+    $("#third").textContent = `Third: ${pname(r.T)}. Parked for now; re-check it at your 3-year review.`;
+  }
+
+  $("#reveal-btn").addEventListener("click", () => {
+    state.revealed = true;
+    save(true);
+    renderResults();
+    $("#result").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  });
+  $("#identity").addEventListener("input", () => {
+    state.identity = $("#identity").value;
+    state.identityEdited = true;
+    save();
+  });
+  $("#identity-reset").addEventListener("click", () => {
+    state.identityEdited = false;
+    renderResults();
+    save();
+  });
+
+  /* ---- Export ---- */
+  function buildMarkdown() {
+    const n = answeredCount();
+    const L = ["# Identity questionnaire: my answers", "", `Date: ${todayStr()} · Answered: ${n} of ${QUESTIONS.length} · Horizon: 3 years`, ""];
+    const r = analyse(state.answers, state.weights);
+    if (r.wsum > 0) {
+      const holds = r.checks.filter(c => c.holds).length;
+      const flips = r.checks.filter(c => !c.holds).map(c => `without ${c.part.name}, ${pname(c.win)} wins`);
+      L.push("## Result", "", "| Rank | Path | Score |", "|---|---|---|");
+      r.order.forEach((p, i) => L.push(`| ${i + 1} | ${pname(p)} | ${fmt1(r.total[p])} |`));
+      L.push("", `**Winner:** ${pname(r.W)} (${r.verdict}, ${fmt1(r.margin)} points ahead of ${pname(r.R)})`, "");
+      L.push(`**Holds when one part is dropped:** ${holds} of ${r.checks.length}${flips.length ? " (" + flips.join("; ") + ")" : ""}`, "");
+      L.push(`**Identity line:** ${state.identityEdited ? state.identity : IDENTITY[r.W]}`, "");
+      L.push("### Part scores (0–100)", "", `| Part | Weight | ${PIDS.map(pname).join(" | ")} |`, "|---|---|---|---|---|");
+      for (const pt of PARTS) {
+        L.push(`| ${pt.name} | ${Math.round((state.weights[pt.id] / r.wsum) * 100)}% | ${PIDS.map(p => (r.part[pt.id][p] == null ? "–" : Math.round(r.part[pt.id][p]))).join(" | ")} |`);
+      }
+      L.push(`| **Total** | 100% | ${PIDS.map(p => "**" + fmt1(r.total[p]) + "**").join(" | ")} |`, "");
+      const line = (x, i) => `${i + 1}. ${x.q.short}: ${x.q.lens ? "the three lenses" : answerText(x.q, state.answers[x.q.id])} (+${fmt1(Math.abs(x.d))})`;
+      L.push(`### What pushed ${pname(r.W)} ahead`, "");
+      if (r.pushed.length) r.pushed.forEach((x, i) => L.push(line(x, i))); else L.push("No single answer stood out.");
+      L.push("", `### What argued for ${pname(r.R)}`, "");
+      if (r.against.length) r.against.forEach((x, i) => L.push(line(x, i))); else L.push("Nothing argued for it.");
+      L.push("");
+    }
+    L.push("## Answers", "");
+    let num = 0;
+    for (const s of SECTIONS) {
+      L.push(`### ${s.n}. ${s.title}`, "");
+      for (const q of QUESTIONS) {
+        if (q.s !== s.id) continue;
+        num++;
+        const a = state.answers[q.id];
+        const has = isAnswered(q, a, true);
+        const tag = q.type === "task" ? ` [${PATHS[q.path].short}]` : q.type === "importance" ? " [value]" : "";
+        if (q.type === "text") {
+          L.push(`${num}. **${q.text}**`);
+          if (has) String(a).trim().split(/\r?\n/).forEach(t => L.push(`   > ${t}`));
+          else L.push("   > (no answer)");
+        } else {
+          let ans = has ? answerText(q, a, true) : "(no answer)";
+          if (has && a === otherIndex(q)) ans = `Other (not scored): ${otherText(q) || "(nothing typed)"}`;
+          L.push(`${num}. **${q.text}**${tag} ${ans}`);
+        }
+      }
+      L.push("");
+    }
+    return L.join("\n");
+  }
+
+  async function saveMarkdown() {
+    const md = buildMarkdown();
+    const name = `Identity answers ${todayStr()}.md`;
+    const status = $("#export-status");
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Markdown", accept: { "text/markdown": [".md"] } }] });
+        const w = await h.createWritable();
+        await w.write(md);
+        await w.close();
+        status.textContent = `Saved ${h.name}.`;
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+    const a = el("a", { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    status.textContent = `Downloaded ${name}. Move it into Habit tracker / Machine.`;
+  }
+
+  async function copyMarkdown() {
+    const md = buildMarkdown();
+    const status = $("#export-status");
+    try {
+      await navigator.clipboard.writeText(md);
+      status.textContent = "Copied. Paste it into a new note in Machine, or straight into Claude.";
+    } catch (e) {
+      const ta = el("textarea", { style: "position:fixed;left:-9999px;top:0" });
+      ta.value = md;
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+      status.textContent = ok ? "Copied." : "Copy failed. Use Save as Markdown instead.";
+    }
+  }
+
+  $("#save-md").addEventListener("click", saveMarkdown);
+  $("#copy-md").addEventListener("click", copyMarkdown);
+  $("#clear-all").addEventListener("click", () => {
+    if (!window.confirm("Clear every answer? This can't be undone.")) return;
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ }
+    window.location.reload();
+  });
+
+  /* ---- Start ---- */
+  buildIntro();
+  buildChips();
+  buildQuiz();
+  buildWeights();
+  restore();
+  progress();
+  renderResults();
+  if (!storageOk) $("#storage-warn").hidden = false;
+  window.addEventListener("pagehide", () => save(true));
+})();
+</script>
+</body>
+</html>

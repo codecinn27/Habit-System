@@ -1,0 +1,43 @@
+[36mvite v8.4.1 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 11 modules transformed.
+rendering chunks...
+out/main/index.js  22.17 kB
+
+[32m✓ built in 110ms[39m
+[36mvite v8.4.1 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+out/preload/index.js  1.32 kB
+
+[32m✓ built in 41ms[39m
+[36mvite v8.4.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+out/renderer/index.html                                                  0.51 kB
+out/renderer/assets/pixelify-sans-cyrillic-400-normal-DfOZNMlW.woff      4.41 kB
+out/renderer/assets/pixelify-sans-cyrillic-600-normal-B3EuUOZG.woff      4.47 kB
+out/renderer/assets/silkscreen-latin-700-normal-BjMPLkh0.woff            4.60 kB
+out/renderer/assets/silkscreen-latin-400-normal-D0DfPJut.woff            4.94 kB
+out/renderer/assets/pixelify-sans-latin-ext-400-normal-DdH6zlBQ.woff2    5.36 kB
+out/renderer/assets/pixelify-sans-latin-ext-600-normal-Dha6RiOG.woff2    5.56 kB
+out/renderer/assets/pixelify-sans-latin-ext-400-normal-BkfTUL4s.woff     7.44 kB
+out/renderer/assets/silkscreen-latin-700-normal-CSE2nhgM.woff2           7.52 kB
+out/renderer/assets/pixelify-sans-latin-ext-600-normal-CDaIumwU.woff     7.65 kB
+out/renderer/assets/pixelify-sans-latin-400-normal-DLrIX9QE.woff2        7.69 kB
+out/renderer/assets/pixelify-sans-latin-600-normal-Dd_Dy7u5.woff2        8.21 kB
+out/renderer/assets/silkscreen-latin-400-normal-CtPo2yA5.woff2           8.40 kB
+out/renderer/assets/pixelify-sans-latin-400-normal-JapMNN6Z.woff        10.26 kB
+out/renderer/assets/pixelify-sans-latin-600-normal-BNlgYbDL.woff        10.77 kB
+out/renderer/assets/index-BqTGNJXH.css                                  43.52 kB
+out/renderer/assets/index-Ds3P2pzA.js                                  617.29 kB
+
+[32m✓ built in 556ms[39m
+[32m
+starting electron app...
+[39m
+
+[30644:1207/004614.270:ERROR:content\browser\network_service_instance_impl.cc:650] Network service crashed or was terminated, restarting service.
+[30644:1207/004614.434:ERROR:content\browser\gpu\gpu_process_host.cc:1035] GPU process exited unexpectedly: exit_code=143

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>习惯评分系统 · Habit scoring system</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #141511;
+  --surface: #1c1d19;
+  --surface-2: #24251f;
+  --line: #34352e;
+  --grid: #2b2c26;
+  --frame: #5a4a2c;
+  --ink: #ece7dc;
+  --ink-2: #a8a396;
+  --ink-3: #8f8b7e;
+  --gold: #d1a253;
+  --orange: #e0904a;
+  --mute: #6b685e;
+  --low: #9db08b;
+  --mod: #e0cc98;
+  --high: #d28f68;
+  --sev: #c6889a;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+}
+[data-lang="zh"] .en, [data-lang="en"] .zh { display: none !important; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 120px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+b { font-weight: 600; }
+a { color: var(--gold); }
+
+/* Header */
+.top { padding-top: 56px; padding-bottom: 26px; }
+.eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-3); }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.2; letter-spacing: .04em; font-weight: 700; }
+.lede { margin: 10px 0 0; color: var(--gold); font-size: 17px; }
+.lede .en { font: italic 18px/1.4 var(--serif); }
+.meta { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+
+/* Sticky bar */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(20, 21, 17, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-top: 10px; padding-bottom: 10px; }
+.prog { display: flex; align-items: center; gap: 12px; }
+.track { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.track i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+.count { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink-2); min-width: 50px; text-align: right; }
+.next { flex: none; font: 600 12.5px var(--sans); color: var(--page); background: var(--ink); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.lang { flex: none; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { font: 600 12.5px var(--sans); color: var(--ink-2); background: transparent; border: 0; padding: 5px 11px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--gold); color: var(--page); }
+.saved { flex: none; font-size: 12px; color: var(--ink-3); min-width: 70px; text-align: right; }
+.chips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font-size: 12.5px; color: var(--ink-2); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.chip b { color: var(--ink); margin-right: 5px; font-family: var(--serif); }
+.chip.full { border-color: var(--ink-3); color: var(--ink); }
+.next:focus-visible, .chip:focus-visible, .lang button:focus-visible, .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Cards */
+.card { background: var(--surface); border-radius: 12px; padding: 22px; margin: 0 0 14px; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+ul.rules { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+ul.rules li { margin: 5px 0; }
+
+/* Domain */
+.domain { padding-top: 40px; scroll-margin-top: 110px; }
+.d-head { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid var(--frame); margin-bottom: 18px; }
+.d-num { flex: none; font: 46px/0.9 var(--serif); color: var(--gold); }
+.d-eyebrow { margin: 2px 0 6px; font-size: 11.5px; letter-spacing: .3em; color: var(--ink-3); }
+.domain h2 { margin: 0; font-size: 28px; line-height: 1.25; letter-spacing: .06em; }
+.d-tag { margin: 4px 0 0; font: italic 14px var(--serif); color: var(--gold); }
+.d-intro { margin: 0 0 18px; color: var(--ink-2); line-height: 1.85; }
+.check, .fix { border: 1px solid var(--frame); border-radius: 4px; background: var(--surface); }
+.check { padding: 18px 20px 14px; }
+.check-h, .fix h3 { margin: 0 0 4px; font-size: 17px; color: var(--orange); }
+.check-h .zh, .fix h3 .zh { letter-spacing: .12em; }
+.check-h .en, .fix h3 .en { font-family: var(--serif); font-style: italic; }
+fieldset.q { border: 0; border-top: 1px solid var(--grid); margin: 0; padding: 14px 0; min-width: 0; scroll-margin-top: 130px; }
+fieldset.q:first-of-type { border-top: 0; }
+fieldset.q legend { float: left; width: 100%; padding: 0; display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; line-height: 1.6; }
+.qn { flex: none; min-width: 24px; height: 24px; padding: 0 6px; margin-top: 1px; border: 1.5px solid var(--orange); border-radius: 3px; color: var(--ink-3); display: grid; place-items: center; font: 600 11.5px var(--sans); font-variant-numeric: tabular-nums; }
+.q.done .qn { background: var(--orange); color: var(--page); }
+.qb { clear: both; padding: 10px 0 0 36px; }
+.scale { max-width: 400px; }
+.scale-btns { display: flex; gap: 6px; }
+.opt { position: relative; flex: 1 1 0; display: inline-flex; justify-content: center; align-items: center; padding: 7px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: pointer; font-size: 14.5px; font-variant-numeric: tabular-nums; user-select: none; transition: background .15s, border-color .15s; }
+.opt:hover { border-color: var(--ink-3); }
+.opt input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; }
+.opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.scale-ends { display: flex; justify-content: space-between; margin-top: 5px; font-size: 12px; color: var(--ink-3); }
+.d-score { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); text-align: right; color: var(--orange); }
+.d-score b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.d-score small { color: var(--ink-3); margin-left: 6px; }
+.fix { margin-top: 14px; padding: 16px 20px; }
+.fix p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.85; }
+
+/* Result */
+.sec-head { padding: 46px 0 4px; }
+.sec-head h2 { margin: 0; font-size: 30px; letter-spacing: .05em; }
+.sec-head .d-tag { margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+thead th { background: linear-gradient(90deg, #b98d4a, #e2c08a); color: #141511; font-size: 14px; letter-spacing: .08em; }
+thead th:first-child { border-radius: 4px 0 0 0; }
+thead th:last-child { border-radius: 0 4px 0 0; text-align: right; }
+td.no { width: 46px; font: italic 17px var(--serif); color: var(--ink-3); }
+table.sc th[scope=row] { font-weight: 400; }
+table.sc th[scope=row] i { color: var(--ink-2); font-family: var(--serif); margin-left: 6px; }
+td.bar-cell { width: 34%; }
+td.val { width: 104px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.val small { display: block; color: var(--ink-3); font-size: 12px; }
+tr.top th[scope=row] { font-weight: 600; }
+tfoot th, tfoot td { border-bottom: 0; font-weight: 700; padding-top: 14px; }
+tfoot td.val { color: var(--gold); font-size: 18px; }
+.m-track { height: 10px; background: color-mix(in srgb, var(--mute) 30%, var(--surface)); border-radius: 0 4px 4px 0; }
+.m-fill { height: 100%; background: var(--mute); border-radius: 0 4px 4px 0; }
+.m-track.hi { background: color-mix(in srgb, var(--gold) 20%, var(--surface)); }
+.m-track.hi .m-fill { background: var(--gold); }
+.m-track:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.legend-note { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); display: flex; gap: 14px; flex-wrap: wrap; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.diag-h { display: flex; align-items: center; gap: 14px; margin: 26px 0 8px; color: var(--orange); font: italic 13px var(--serif); letter-spacing: .3em; text-transform: uppercase; }
+.diag-h::before, .diag-h::after { content: ""; flex: 1; height: 1px; background: var(--frame); }
+.diag-msg { text-align: center; margin: 0 0 14px; font-size: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.tile { border-radius: 4px; padding: 14px 8px 12px; text-align: center; color: #141511; background: var(--c); }
+.tiles.scored .tile { opacity: .32; }
+.tiles.scored .tile.on { opacity: 1; outline: 2px solid var(--ink); outline-offset: 3px; }
+.tile .rng { font: italic 22px/1.1 var(--serif); }
+.tile .lvl { margin-top: 6px; font-size: 14px; letter-spacing: .2em; }
+.you-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; text-align: center; font-size: 13.5px; font-weight: 600; min-height: 22px; }
+.band { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 18px; padding: 18px 20px; background: var(--surface); border-left: 4px solid var(--c); border-radius: 0 10px 10px 0; margin-bottom: 10px; }
+.bands.scored .band { opacity: .38; }
+.bands.scored .band.on { opacity: 1; }
+.band .rng { font: italic 21px var(--serif); color: var(--gold); }
+.band .lvl { margin-top: 4px; font-size: 22px; letter-spacing: .22em; color: var(--ink-2); }
+.band .lvl .en { font-size: 16px; letter-spacing: .06em; }
+.band h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: .04em; }
+.band p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.8; }
+.here { display: inline-block; margin-left: 10px; padding: 1px 9px; border: 1px solid var(--ink-3); border-radius: 999px; font-size: 12px; color: var(--ink); vertical-align: 3px; letter-spacing: 0; font-weight: 600; }
+.start h3 { color: var(--orange); }
+.start .pick { margin: 10px 0 0; padding: 12px 0 0; border-top: 1px solid var(--grid); }
+.start .pick h4 { margin: 0 0 4px; font-size: 16px; }
+.start .pick p { margin: 4px 0 0; color: var(--ink-2); line-height: 1.8; }
+.closing { margin: 26px 0 30px; text-align: center; font-size: 19px; font-weight: 600; }
+.closing em { font-style: normal; color: var(--gold); }
+.btn { display: inline-flex; align-items: center; font: 600 14.5px var(--sans); color: var(--page); background: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.note { margin: 12px 0 0; color: var(--ink-3); font-size: 13px; }
+.tip { position: fixed; z-index: 50; max-width: 260px; background: #0e0f0c; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; pointer-events: none; box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+.tip strong { display: block; font-size: 15px; }
+.tip span { display: block; color: var(--ink-2); }
+footer { padding: 24px 20px 60px; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .qb { padding-left: 0; }
+  .d-num { font-size: 36px; }
+  .domain h2 { font-size: 24px; }
+  .tiles, .you-row { gap: 6px; }
+  .tile .rng { font-size: 17px; }
+  .tile .lvl { letter-spacing: .08em; font-size: 13px; }
+  .band { grid-template-columns: 1fr; gap: 6px; }
+  .band .lvl { display: inline-block; margin: 0 0 0 10px; font-size: 18px; }
+  .band .rng { display: inline-block; }
+  td.bar-cell, th.bar-head { display: none; }
+  table.sc th[scope=row] i { display: none; }
+  .saved { display: none; }
+  .card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-lang="zh">
+
+<header class="wrap top">
+  <p class="eyebrow">Habit scoring system</p>
+  <h1><span class="zh">习惯评分系统</span><span class="en" lang="en">Habit scoring system</span></h1>
+  <p class="lede"><span class="zh">建立新的习惯系统之前，先看清自己的模式。</span><span class="en" lang="en">Know your patterns before you build a new habit system.</span></p>
+  <p class="meta"><span class="zh">25 题 · 约 5 分钟 · 答案只保存在这个浏览器</span><span class="en" lang="en">25 statements · about 5 minutes · answers save in this browser only</span></p>
+</header>
+
+<nav class="bar" aria-label="Progress">
+  <div class="wrap">
+    <div class="prog">
+      <div class="track" id="progressbar" role="progressbar" aria-label="Answered" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0"><i id="progress-fill"></i></div>
+      <span class="count" id="count">0 / 25</span>
+      <button class="next" id="next" type="button"><span class="zh">下一题</span><span class="en" lang="en">Next unanswered</span></button>
+      <div class="lang" role="group" aria-label="Language 语言">
+        <button type="button" data-l="zh" aria-pressed="true">中文</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+      <span class="saved" id="saved" aria-live="polite"></span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <p class="card small muted" id="storage-warn" hidden><span class="zh">这个浏览器不允许本地文件保存数据，关闭页面后答案会消失。离开前请先导出。</span><span class="en" lang="en">This browser blocks saving for local files, so your answers disappear when you close the tab. Export before you leave.</span></p>
+
+  <section class="card" aria-label="How to rate">
+    <h3><span class="zh">怎么作答</span><span class="en" lang="en">How to rate</span></h3>
+    <ul class="rules">
+      <li><span class="zh">每一题评 1–5 分：1 = 完全不像我，5 = 完全就是我。分数越高，代表这个模式越在拖住你。</span><span class="en" lang="en">Rate each statement from 1 to 5: 1 = not me at all, 5 = exactly me. The higher the score, the more that pattern holds you back.</span></li>
+      <li><span class="zh">凭第一直觉作答，写下现在真实的你，而不是你希望成为的样子。</span><span class="en" lang="en">Answer on first instinct. Rate the person you are today, not the one you wish you were.</span></li>
+      <li><span class="zh">五个领域各 25 分，总分 125。答完 25 题后显示你的类别。</span><span class="en" lang="en">Each area scores up to 25, for a total of 125. Your category appears once all 25 are answered.</span></li>
+      <li><span class="zh">答案只保存在这个浏览器，不会传到任何地方。</span><span class="en" lang="en">Answers save only in this browser. Nothing is sent anywhere.</span></li>
+    </ul>
+  </section>
+
+  <form id="quiz" novalidate></form>
+
+  <section id="result" aria-labelledby="result-h">
+    <div class="sec-head">
+      <p class="eyebrow">Your scorecard</p>
+      <h2 id="result-h"><span class="zh">你的习惯觉察计分卡</span><span class="en" lang="en">Your habit scorecard</span></h2>
+      <p class="d-tag">Add up the five scores to reveal your subconscious patterns.</p>
+    </div>
+    <div class="card">
+      <div style="overflow-x:auto">
+        <table class="sc">
+          <thead><tr>
+            <th scope="col">No.</th>
+            <th scope="col"><span class="zh">领域 · Area</span><span class="en" lang="en">Area</span></th>
+            <th scope="col" class="bar-head"><span class="zh">分布</span><span class="en" lang="en">Out of 25</span></th>
+            <th scope="col"><span class="zh">得分 · Score</span><span class="en" lang="en">Score</span></th>
+          </tr></thead>
+          <tbody id="sc-body"></tbody>
+          <tfoot id="sc-foot"></tfoot>
+        </table>
+      </div>
+      <p class="legend-note" id="sc-legend"></p>
+    </div>
+
+    <p class="diag-h">Diagnosis range</p>
+    <p class="diag-msg" id="diag-msg"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="you-row" id="you-row" aria-hidden="true"></div>
+
+    <div class="sec-head">
+      <h2><span class="zh">你的习惯觉察结果</span><span class="en" lang="en">Your result</span></h2>
+      <p class="d-tag">What your patterns actually look like…</p>
+    </div>
+    <div class="bands" id="bands"></div>
+
+    <div class="card start" id="start" hidden></div>
+    <p class="closing"><span class="zh">你现在拥有大多数人没有的东西：<em>一份具体的觉察表</em></span><span class="en" lang="en">You now have something most people don't: <em>a concrete map of your own patterns</em></span></p>
+  </section>
+
+  <section class="card" id="export" aria-labelledby="export-h">
+    <h3 id="export-h"><span class="zh">保存给 Claude</span><span class="en" lang="en">Save it for Claude</span></h3>
+    <p class="muted small" style="margin:0"><span class="zh">把 Markdown 文件保存到 <b>Habit tracker / Machine</b>。Claude 会读取它，把结果记进你的个人档案，再根据它设计你的习惯系统。文件同时包含中文和英文。</span><span class="en" lang="en">Save the Markdown file into <b>Habit tracker / Machine</b>. Claude reads it, records the result in your personality profile, and designs your habit system around it. The file includes both Chinese and English.</span></p>
+    <div class="btns">
+      <button class="btn" id="save-md" type="button"><span class="zh">保存为 Markdown</span><span class="en" lang="en">Save as Markdown</span></button>
+      <button class="btn ghost" id="copy-md" type="button"><span class="zh">复制 Markdown</span><span class="en" lang="en">Copy Markdown</span></button>
+      <button class="btn ghost" id="clear-all" type="button"><span class="zh">清除所有答案</span><span class="en" lang="en">Clear all answers</span></button>
+    </div>
+    <p class="note" id="export-status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer><span class="zh">答案只保存在这个浏览器。清除浏览器数据会一并删除，答完记得导出。</span><span class="en" lang="en">Answers stay in this browser. Clearing browser data deletes them, so export when you finish.</span></footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+"use strict";
+(function () {
+  /* ---------- Content (from the 习惯觉察表, converted to simplified Chinese, with English) ---------- */
+  const DOMAINS = [
+    {
+      id: "d1", num: "01", eyebrow: "LEARNED HELPLESSNESS CYCLE · 领域一", area: "AREA 1",
+      zh: "绝望轮回", en: "Learned Helplessness Cycle", tag: "When giving up seems like the only option.",
+      chip: { zh: "绝望轮回", en: "Helplessness" },
+      intro: {
+        zh: "经过多次努力和尝试，但不断失败后，大脑开始告诉自己“反正努力也没用”，仿佛掉入一个没有出路的恶性循环，我们称它为：“绝望轮回”。",
+        en: "After trying again and again and still failing, your brain starts telling you “trying is pointless anyway”. It feels like falling into a vicious cycle with no way out. We call it the learned helplessness cycle."
+      },
+      items: [
+        { zh: "我曾经想养成一些新习惯，但失败几次之后，就干脆放弃了。", en: "I've tried to build new habits, but after failing a few times, I just gave up." },
+        { zh: "开始一件新事情之前，我心里常常冒出“这次应该也不会成功”的声音。", en: "Before I start something new, a voice in my head often says “this probably won't work either”." },
+        { zh: "我不敢跨出舒适圈，因为我不相信自己做得到。", en: "I don't dare step out of my comfort zone, because I don't believe I can do it." },
+        { zh: "我觉得自己好像天生就是那种无法“自律”和“坚持”的人。", en: "I feel like I was born the kind of person who can't be “disciplined” or “stick with it”." },
+        { zh: "遇到瓶颈时，我会很快说服自己“算了，反正努力也没用”。", en: "When I hit a plateau, I quickly talk myself into “forget it, trying is pointless anyway”." }
+      ],
+      fix: {
+        title: { zh: "改善方法：小目标小赢", en: "Fix: small goals, small wins" },
+        text: {
+          zh: "每天睡前，为明天设定一些小目标，这些目标要简单到几乎不可能失败：例如：读 1 页书，开合跳 10 下。累积成功经验，从而累积自我效能！",
+          en: "Every night before bed, set a few small goals for tomorrow, so simple they're almost impossible to fail. For example: read 1 page, do 10 jumping jacks. Stack up wins, and your self-efficacy grows with them."
+        }
+      }
+    },
+    {
+      id: "d2", num: "02", eyebrow: "DOPAMINE TRAP · 领域二", area: "AREA 2",
+      zh: "多巴胺陷阱", en: "Dopamine Trap", tag: "Your brain learns to settle for cheap dopamine.",
+      chip: { zh: "多巴胺", en: "Dopamine" },
+      intro: {
+        zh: "手机、社交媒体、短视频，让大脑习惯获得“即时回报”。当真正重要、需要时间和耐心累积的事情摆在眼前时，反而显得无聊又难以开始。",
+        en: "Phones, social media and short videos train your brain to expect instant rewards. So when something that truly matters, and takes time and patience to build, is right in front of you, it feels boring and hard to start."
+      },
+      items: [
+        { zh: "我容易被高刺激和即时满足的事物吸引（滑手机、短视频）。", en: "I'm easily pulled in by high-stimulation, instant-gratification things (scrolling my phone, short videos)." },
+        { zh: "当我要专心做一件事情时，很容易分心或被打断。", en: "When I try to focus on one thing, I get distracted or interrupted easily." },
+        { zh: "我经常滑手机，滑到忘记自己原本要干嘛。", en: "I often scroll my phone until I forget what I picked it up for." },
+        { zh: "在“先苦后甘”和“即时享乐”中，我通常都落入后者。", en: "Between “pain first, reward later” and “pleasure now”, I usually fall for the second." },
+        { zh: "只要有短暂空闲时间（上厕所、搭电梯、等红绿灯），我都会下意识拿起手机。", en: "Whenever I have a short gap (in the toilet, in the lift, at a red light), I reach for my phone without thinking." }
+      ],
+      fix: {
+        title: { zh: "改善方法：3 分钟习惯", en: "Fix: the 3-minute habit" },
+        text: {
+          zh: "设定一个 3 分钟的闹钟，并在执行习惯的同时按下计时。这段时间专注于执行习惯本身。当闹钟响起时，你将发现 3 分钟并不难达成，你已经赢回专注力了！",
+          en: "Set a 3-minute timer and start it as you begin the habit. For those 3 minutes, focus only on the habit itself. When the alarm rings, you'll find 3 minutes wasn't hard, and you've already won your focus back."
+        }
+      }
+    },
+    {
+      id: "d3", num: "03", eyebrow: "ENVIRONMENT DESIGN · 领域三", area: "AREA 3",
+      zh: "环境设计", en: "Environment Design", tag: "Your environment reflects your current habits.",
+      chip: { zh: "环境设计", en: "Environment" },
+      intro: {
+        zh: "你身处的环境、日常动线，相处的人，反映你现有的习惯。而且会决定你的新习惯是否能成功。",
+        en: "Where you live, how you move through your day and who you spend time with all reflect the habits you have now. They also decide whether a new habit can succeed."
+      },
+      items: [
+        { zh: "我的生活环境（卧室、书桌）里，充满让我分心的东西。", en: "My living space (bedroom, desk) is full of things that distract me." },
+        { zh: "我不太会为了明天的行程和目标，事先做准备（举例：旅行前一天收行李，上课前一天预习）。", en: "I rarely prepare in advance for tomorrow's plans and goals (for example, packing the day before a trip, or reading ahead the day before a class)." },
+        { zh: "我容易为了迎合他人，却牺牲掉自己原本该做的事（举例：原本规划的行程，因为朋友的临时起意就取消自己的行程）。", en: "To go along with others, I often give up what I was supposed to do (for example, cancelling my own plans because a friend suggested something on a whim)." },
+        { zh: "我习惯把我的手机放在伸手可拿的地方（口袋、书桌、床边）。", en: "I usually keep my phone within reach (pocket, desk, bedside)." },
+        { zh: "只要换个环境（出差或旅行），我就会容易忘记原本计划养成的新习惯。", en: "As soon as my surroundings change (a work trip or a holiday), I easily forget the new habit I was building." }
+      ],
+      fix: {
+        title: { zh: "改善方法：设计环境", en: "Fix: design your environment" },
+        text: {
+          zh: "觉察你最常待的地方，并将该环境的阻力设计成有利于你完成目标的因素。举例：将床头边原本的手机充电设备移开，改成摆放书籍，让睡前的习惯从滑手机变成阅读。",
+          en: "Notice where you spend most of your time, and redesign the friction there so it helps you reach your goals. For example: move the phone charger away from your bedside and put books there instead, so your bedtime habit changes from scrolling to reading."
+        }
+      }
+    },
+    {
+      id: "d4", num: "04", eyebrow: "IDENTITY CONFLICT · 领域四", area: "AREA 4",
+      zh: "身份冲突", en: "Identity Conflict", tag: "Your identity decides what feels natural.",
+      chip: { zh: "身份冲突", en: "Identity" },
+      intro: {
+        zh: "如果你心里认定自己就是“不自律的人”，哪怕有完美的行程表，也难以持续执行。因为你正在做的事，跟你“认定的自己”互相矛盾。",
+        en: "If deep down you believe you're “an undisciplined person”, even a perfect schedule is hard to keep, because what you're doing contradicts who you believe you are."
+      },
+      items: [
+        { zh: "当我没做到该做的事情时，我就会对自己说“这可能不太适合我吧”。", en: "When I don't do what I should, I tell myself “maybe this just isn't for me”." },
+        { zh: "我是个感觉派，我感觉不对就没动力执行我的习惯。", en: "I go by feel. If it doesn't feel right, I have no drive to do my habit." },
+        { zh: "我跟朋友说好要做一件事，但不久后就没下文了。", en: "I tell a friend I'll do something, and before long it quietly goes nowhere." },
+        { zh: "一开始我做一件事情很有动力，但遇到挫折跟阻碍就不想做了。", en: "I start things with lots of drive, but when I hit setbacks and obstacles, I stop wanting to do them." },
+        { zh: "当别人称赞我有自己的好习惯时，我无法把对方的称赞真正听进心里。", en: "When people praise me for my good habits, I can't truly take the praise in." }
+      ],
+      fix: {
+        title: { zh: "改善方法：身份转变", en: "Fix: shift your identity" },
+        text: {
+          zh: "在做出决定之前先问问自己：我的理想身份会怎么做选择？举例 1：如果我是个健康的人，我会选择吃什么食物？举例 2：如果我是一个自律的人，我会选择在早晨安排什么行程？",
+          en: "Before you decide, ask yourself: how would my ideal identity choose? Example 1: if I were a healthy person, what would I choose to eat? Example 2: if I were a disciplined person, what would I plan for my morning?"
+        }
+      }
+    },
+    {
+      id: "d5", num: "05", eyebrow: "HABIT SYSTEM · 领域五", area: "AREA 5",
+      zh: "习惯系统", en: "Habit System", tag: "A system that makes discipline feel natural.",
+      chip: { zh: "习惯系统", en: "System" },
+      intro: {
+        zh: "每个人都有适合自己的习惯系统。当这个系统内化到你的生活当中，自律就会变得像呼吸一样自然。",
+        en: "Everyone has a habit system that suits them. Once that system becomes part of your life, discipline feels as natural as breathing."
+      },
+      items: [
+        { zh: "我经常到了睡前那一刻，才想起今天还有事情没完成。", en: "I often only remember at bedtime that something didn't get done today." },
+        { zh: "只要行程有一点突发状况（下雨、加班），新习惯就很容易中断。", en: "Any small surprise in my day (rain, overtime) easily breaks a new habit." },
+        { zh: "我都很清楚该怎么做，但就是没有行动。", en: "I know exactly what to do, but I just don't act." },
+        { zh: "我依赖“当下的心情 / 状态”，来决定今天要不要执行我的习惯。", en: "I let my mood or state in the moment decide whether I do my habit today." },
+        { zh: "当我说好要完成某件事情前，却做很多不相干或次要的事情（举例：做报告之前，突然开始打扫房间）。", en: "When I've committed to finishing something, I end up doing lots of unrelated or minor things first (for example, suddenly cleaning my room before writing a report)." }
+      ],
+      fix: {
+        title: { zh: "改善方法：设计你的“习惯系统”", en: "Fix: design your habit system" },
+        text: {
+          zh: "习惯要能够根深蒂固，不是靠“我这次就要改变”的当下情绪推动（俗称打鸡血），而是一套阻力低、时间到就自动运转的系统。",
+          en: "A habit takes root not through the in-the-moment rush of “this time I'll change” (a quick hype), but through a low-friction system that runs on its own when the time comes."
+        }
+      }
+    }
+  ];
+
+  const BANDS = [
+    { max: 50, range: "25–50", zh: "低度", en: "Low", c: "var(--low)",
+      title: { zh: "习惯稳定 — 良好基础", en: "Stable habits: a good foundation" },
+      text: { zh: "你目前的习惯系统相对健康，偶尔会卡关，但大致上在你的掌控之中。可以挑分数最高的领域微调，让你的成长之路更顺畅。",
+              en: "Your habit system is relatively healthy. It stalls now and then, but things are mostly under your control. Pick your highest-scoring area and fine-tune it to make your growth smoother." } },
+    { max: 75, range: "51–75", zh: "中度", en: "Moderate", c: "var(--mod)",
+      title: { zh: "摇摆不定 — 灰色地带", en: "Swinging back and forth: the grey zone" },
+      text: { zh: "你正处在一个尴尬的交界点，虽然平时的日子也还过得去，但你心里清楚知道，自己还有进步空间，因为你相信自己值得一个更美好的人生。",
+              en: "You're at an awkward crossroads. Ordinary days are manageable, but deep down you know there's room to grow, because you believe you deserve a better life." } },
+    { max: 100, range: "76–100", zh: "高度", en: "High", c: "var(--high)",
+      title: { zh: "反复重来 — 恶性循环", en: "Starting over again and again: the vicious cycle" },
+      text: { zh: "你正陷入一个熟悉的恶性循环：满怀期待地开始执行目标，但遇到阻力就容易放弃。然后责怪自己不够自律，接着又重新开始。这已经不是意志力的问题，而是你的习惯系统需要被重新设计。",
+              en: "You're caught in a familiar vicious cycle: you start a goal full of hope, give up when you hit resistance, blame yourself for lacking discipline, then start over. This is no longer a willpower problem. Your habit system needs to be redesigned." } },
+    { max: 125, range: "101–125", zh: "严重", en: "Severe", c: "var(--sev)",
+      title: { zh: "长期透支 — 打掉重练", en: "Chronic overdraft: tear it down and rebuild" },
+      text: { zh: "这个循环已经困住你太久，久到“说到做到”让你觉得遥不可及。你需要的是一套完整、属于你自己的习惯系统，带领你重回正轨。",
+              en: "This cycle has trapped you for so long that doing what you say feels out of reach. What you need is a complete habit system of your own to lead you back on track." } }
+  ];
+
+  const T = {
+    check: { zh: "自我觉察 · 每一题评 1–5 分", en: "Self-check · rate each statement 1–5" },
+    score: { zh: "得分", en: "Score" },
+    lo: { zh: "完全不像我", en: "Not me at all" },
+    hi: { zh: "完全就是我", en: "Exactly me" },
+    result: { zh: "结果", en: "Result" },
+    total: { zh: "总分 Total", en: "Total" },
+    saved: { zh: "已保存", en: "Saved" },
+    autosave: { zh: "自动保存", en: "Autosave on" },
+    notSaving: { zh: "无法保存", en: "Not saving" },
+    highest: { zh: "最高分领域", en: "Highest area" },
+    others: { zh: "其他领域", en: "Other areas" },
+    here: { zh: "你在这里", en: "You are here" },
+    clear: { zh: "清除所有答案？此操作无法撤销。", en: "Clear every answer? This can't be undone." }
+  };
+
+  /* ---------- Helpers ---------- */
+  const KEY = "habit-scoring-system-v1";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else e.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const k of kids.flat()) {
+      if (k == null || k === false) continue;
+      e.append(typeof k === "object" ? k : document.createTextNode(String(k)));
+    }
+    return e;
+  }
+  /* Both languages in the DOM; CSS shows the active one. */
+  function bi(o, tag, cls) {
+    return [
+      el(tag || "span", { class: (cls ? cls + " " : "") + "zh", text: o.zh }),
+      el(tag || "span", { class: (cls ? cls + " " : "") + "en", lang: "en", text: o.en })
+    ];
+  }
+  const L = o => o[state.lang];
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  const ITEMS = [];
+  DOMAINS.forEach(d => d.items.forEach((it, i) => ITEMS.push({ id: `${d.id}-${i + 1}`, d, n: ITEMS.length + 1, zh: it.zh, en: it.en })));
+
+  /* ---------- State ---------- */
+  let storageOk = true;
+  try { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); } catch (e) { storageOk = false; }
+  const state = (function () {
+    const base = { lang: "zh", answers: {} };
+    if (!storageOk) return base;
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") {
+        return { lang: s.lang === "en" ? "en" : "zh", answers: s.answers && typeof s.answers === "object" ? s.answers : {} };
+      }
+    } catch (e) { /* start fresh */ }
+    return base;
+  })();
+
+  let saveTimer = 0, flashTimer = 0;
+  function save(now) {
+    clearTimeout(saveTimer);
+    const run = () => {
+      if (!storageOk) return;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); flash(L(T.saved)); }
+      catch (e) { storageOk = false; $("#storage-warn").hidden = false; flash(L(T.notSaving)); }
+    };
+    if (now) run(); else saveTimer = setTimeout(run, 250);
+  }
+  function flash(t) {
+    const s = $("#saved");
+    s.textContent = t;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { s.textContent = L(storageOk ? T.autosave : T.notSaving); }, 1400);
+  }
+
+  /* ---------- Scoring ---------- */
+  function tally() {
+    const ds = DOMAINS.map(d => {
+      let sum = 0, n = 0;
+      for (let i = 1; i <= 5; i++) {
+        const v = state.answers[`${d.id}-${i}`];
+        if (Number.isInteger(v) && v >= 1 && v <= 5) { sum += v; n++; }
+      }
+      return { d, sum, n, done: n === 5 };
+    });
+    const answered = ds.reduce((s, x) => s + x.n, 0);
+    const total = ds.reduce((s, x) => s + x.sum, 0);
+    const complete = answered === ITEMS.length;
+    const band = complete ? BANDS.find(b => total <= b.max) : null;
+    const top = complete ? Math.max(...ds.map(x => x.sum)) : null;
+    return { ds, answered, total, complete, band, top };
+  }
+
+  /* ---------- Tooltip ---------- */
+  const tip = $("#tip");
+  function bindTip(node, lines) {
+    node.setAttribute("tabindex", "0");
+    const show = () => {
+      tip.replaceChildren(el("strong", { text: lines[0] }), ...lines.slice(1).map(l => el("span", { text: l })));
+      tip.hidden = false;
+      const r = node.getBoundingClientRect();
+      const x = Math.max(8, Math.min(r.left + r.width / 2 - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8));
+      let y = r.top - tip.offsetHeight - 8;
+      if (y < 8) y = r.bottom + 8;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    };
+    const hide = () => { tip.hidden = true; };
+    node.addEventListener("pointerenter", show);
+    node.addEventListener("pointerleave", hide);
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", hide);
+  }
+  window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  /* ---------- Build ---------- */
+  function buildChips() {
+    const box = $("#chips");
+    for (const d of DOMAINS) box.append(el("a", { class: "chip", href: "#" + d.id, id: "chip-" + d.id }));
+    box.append(el("a", { class: "chip", href: "#result" }, bi(T.result)));
+  }
+
+  function renderItem(it) {
+    const fs = el("fieldset", { class: "q", id: "q-" + it.id, "data-q": it.id });
+    fs.append(el("legend", null,
+      el("span", { class: "qn", "aria-hidden": "true", text: String(it.n) }),
+      el("span", { class: "qt" }, bi(it))));
+    const btns = el("div", { class: "scale-btns" });
+    for (let i = 1; i <= 5; i++) {
+      const zhL = i === 1 ? `1，${T.lo.zh}` : i === 5 ? `5，${T.hi.zh}` : String(i);
+      const enL = i === 1 ? `1, ${T.lo.en}` : i === 5 ? `5, ${T.hi.en}` : String(i);
+      btns.append(el("label", { class: "opt" },
+        el("input", { type: "radio", name: it.id, value: i, "aria-label": state.lang === "zh" ? zhL : enL, "data-aria-zh": zhL, "data-aria-en": enL }),
+        el("span", { "aria-hidden": "true", text: String(i) })));
+    }
+    fs.append(el("div", { class: "qb" }, el("div", { class: "scale" }, btns,
+      el("div", { class: "scale-ends", "aria-hidden": "true" }, el("span", null, bi(T.lo)), el("span", null, bi(T.hi))))));
+    return fs;
+  }
+
+  function buildQuiz() {
+    const form = $("#quiz");
+    for (const d of DOMAINS) {
+      const box = el("div", { class: "check" }, el("h3", { class: "check-h" }, bi(T.check)));
+      for (const it of ITEMS) if (it.d === d) box.append(renderItem(it));
+      box.append(el("p", { class: "d-score" }, bi(T.score), " ", el("b", { id: "score-" + d.id, text: "–" }), " / 25", el("small", { id: "left-" + d.id })));
+      form.append(el("section", { class: "domain", id: d.id, "aria-labelledby": d.id + "-h" },
+        el("div", { class: "d-head" },
+          el("span", { class: "d-num", "aria-hidden": "true", text: d.num }),
+          el("div", null,
+            el("p", { class: "d-eyebrow" }, bi({ zh: d.eyebrow, en: d.area })),
+            el("h2", { id: d.id + "-h" }, bi(d)),
+            el("p", { class: "d-tag", lang: "en", text: d.tag }))),
+        bi(d.intro, "p", "d-intro"),
+        box,
+        el("div", { class: "fix" }, el("h3", null, bi(d.fix.title)), bi(d.fix.text, "p"))));
+    }
+  }
+
+  function restore() {
+    for (const it of ITEMS) {
+      const v = state.answers[it.id];
+      if (!Number.isInteger(v)) continue;
+      const b = $(`input[name="${it.id}"][value="${v}"]`);
+      if (b) b.checked = true;
+    }
+  }
+
+  /* ---------- Update ---------- */
+  function progress(r) {
+    $("#progress-fill").style.width = (r.answered / ITEMS.length) * 100 + "%";
+    $("#progressbar").setAttribute("aria-valuenow", String(r.answered));
+    $("#count").textContent = `${r.answered} / ${ITEMS.length}`;
+    for (const it of ITEMS) $("#q-" + it.id).classList.toggle("done", Number.isInteger(state.answers[it.id]));
+    for (const x of r.ds) {
+      const chip = $("#chip-" + x.d.id);
+      chip.replaceChildren(el("b", { text: x.d.num }), ...bi(x.d.chip), ` ${x.n}/5`);
+      chip.classList.toggle("full", x.done);
+      $("#score-" + x.d.id).textContent = x.n ? String(x.sum) : "–";
+      $("#left-" + x.d.id).replaceChildren(...(x.done ? [] : bi({ zh: `还差 ${5 - x.n} 题`, en: `${5 - x.n} to go` })));
+    }
+  }
+
+  function renderResult(r) {
+    /* Scorecard: one measure, so one hue; the highest area is emphasised, the rest stay grey. */
+    const body = $("#sc-body");
+    body.replaceChildren();
+    for (const x of r.ds) {
+      const isTop = r.complete && x.sum === r.top;
+      const track = el("div", { class: "m-track" + (isTop ? " hi" : ""), role: "img", "aria-label": `${L(x.d)}: ${x.sum} / 25` },
+        el("div", { class: "m-fill", style: `width:${(x.sum / 25) * 100}%` }));
+      bindTip(track, [`${x.sum} / 25`, `${x.d.num} ${L(x.d)}`, isTop ? L(T.highest) : x.done ? "" : `${x.n}/5`].filter(Boolean));
+      body.append(el("tr", { class: isTop ? "top" : null },
+        el("td", { class: "no", text: x.d.num }),
+        el("th", { scope: "row" }, el("span", { class: "zh" }, x.d.zh, el("i", { lang: "en", text: x.d.en })), el("span", { class: "en", lang: "en", text: x.d.en })),
+        el("td", { class: "bar-cell" }, track),
+        el("td", { class: "val" }, x.n ? `${x.sum} / 25` : "– / 25", x.done ? null : el("small", null, bi({ zh: `已答 ${x.n}/5`, en: `${x.n}/5 answered` })))));
+    }
+    $("#sc-foot").replaceChildren(el("tr", null,
+      el("td", null), el("th", { scope: "row" }, bi(T.total)), el("td", { class: "bar-cell" }),
+      el("td", { class: "val" }, `${r.total} / 125`, r.complete ? null : el("small", null, bi({ zh: `已答 ${r.answered}/25`, en: `${r.answered}/25 answered` })))));
+    $("#sc-legend").replaceChildren(...(r.complete ? [
+      el("span", null, el("span", { class: "key", style: "background:var(--gold)" }), bi(T.highest)),
+      el("span", null, el("span", { class: "key", style: "background:var(--mute)" }), bi(T.others))
+    ] : []));
+
+    /* Diagnosis range */
+    $("#diag-msg").replaceChildren(...(r.complete
+      ? bi({ zh: `你的总分：${r.total} / 125 · ${r.band.zh}`, en: `Your total: ${r.total} / 125 · ${r.band.en}` })
+      : bi({ zh: `把五个分数加起来，对照下方找到你的结果。还差 ${ITEMS.length - r.answered} 题。`, en: `Add the five scores and find your result below. ${ITEMS.length - r.answered} statements to go.` })));
+    const tiles = $("#tiles"), you = $("#you-row");
+    tiles.replaceChildren();
+    you.replaceChildren();
+    tiles.classList.toggle("scored", r.complete);
+    for (const b of BANDS) {
+      const on = r.complete && b === r.band;
+      tiles.append(el("div", { class: "tile" + (on ? " on" : ""), style: `--c:${b.c}` },
+        el("div", { class: "rng", text: b.range }), el("div", { class: "lvl" }, bi(b))));
+      you.append(el("div", null, on ? ["▲ ", ...bi({ zh: `你 · ${r.total}`, en: `You · ${r.total}` })] : null));
+    }
+
+    /* Result cards */
+    const bands = $("#bands");
+    bands.replaceChildren();
+    bands.classList.toggle("scored", r.complete);
+    for (const b of BANDS) {
+      const on = r.complete && b === r.band;
+      bands.append(el("article", { class: "band" + (on ? " on" : ""), style: `--c:${b.c}` },
+        el("div", null, el("div", { class: "rng", text: b.range }), el("div", { class: "lvl" }, bi(b))),
+        el("div", null,
+          el("h3", null, bi(b.title), on ? el("span", { class: "here" }, bi(T.here)) : null),
+          bi(b.text, "p"))));
+    }
+
+    /* Where to start */
+    const start = $("#start");
+    start.hidden = !r.complete;
+    start.replaceChildren();
+    if (r.complete) {
+      const tops = r.ds.filter(x => x.sum === r.top);
+      start.append(el("h3", null, bi({ zh: "从分数最高的领域开始", en: "Start with your highest area" })),
+        el("p", { class: "muted small", style: "margin:0" }, bi({
+          zh: "分数最高的领域，是现在最拖住你的模式。先用它的改善方法，再建立新的习惯系统。",
+          en: "Your highest area is the pattern holding you back most right now. Start with its fix, then build the new habit system."
+        })));
+      for (const x of tops) {
+        start.append(el("div", { class: "pick" },
+          el("h4", null, `${x.d.num} `, bi(x.d), ` · ${x.sum} / 25`),
+          el("p", null, el("b", null, bi(x.d.fix.title))),
+          bi(x.d.fix.text, "p")));
+      }
+      start.append(el("p", { class: "note" },
+        bi({ zh: `下一步：把总分 ${r.total} 填进身份问卷的第 14 题。`, en: `Next: enter your total, ${r.total}, in question 14 of the identity questionnaire.` }),
+        " ",
+        el("a", { href: "Identity questionnaire.html" }, bi({ zh: "打开身份问卷", en: "Open the identity questionnaire" }))));
+    }
+  }
+
+  function update() {
+    const r = tally();
+    progress(r);
+    renderResult(r);
+    return r;
+  }
+
+  /* ---------- Language ---------- */
+  function setLang(lang) {
+    state.lang = lang;
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+    document.title = lang === "zh" ? "习惯评分系统 · Habit scoring system" : "Habit scoring system · 习惯评分系统";
+    $$(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+    $$("[data-aria-zh]").forEach(x => x.setAttribute("aria-label", lang === "zh" ? x.dataset.ariaZh : x.dataset.ariaEn));
+    $("#saved").textContent = L(storageOk ? T.autosave : T.notSaving);
+    update();
+  }
+  $$(".lang button").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.l); save(); }));
+
+  /* ---------- Events ---------- */
+  const form = $("#quiz");
+  form.addEventListener("submit", e => e.preventDefault());
+  form.addEventListener("change", e => {
+    const t = e.target;
+    if (t.type !== "radio") return;
+    state.answers[t.name] = Number(t.value);
+    update();
+    save();
+  });
+  $("#next").addEventListener("click", () => {
+    const it = ITEMS.find(x => !Number.isInteger(state.answers[x.id]));
+    const target = it ? $("#q-" + it.id) : $("#result");
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: it ? "center" : "start" });
+    if (it) $("input", target).focus({ preventScroll: true });
+  });
+
+  /* ---------- Export (always both languages) ---------- */
+  function buildMarkdown() {
+    const r = tally();
+    const M = ["# 习惯评分系统 · Habit scoring system", "",
+      `Date: ${todayStr()} · Answered: ${r.answered} of ${ITEMS.length} · 1 = 完全不像我 not me at all, 5 = 完全就是我 exactly me`, "",
+      "## 结果 · Result", ""];
+    if (r.complete) {
+      M.push(`**总分 · Total:** ${r.total} / 125`, "",
+        `**类别 · Category:** ${r.band.range} ${r.band.zh} ${r.band.en}: ${r.band.title.zh} · ${r.band.title.en}`, "",
+        `> ${r.band.text.zh}`, ">", `> ${r.band.text.en}`, "");
+    } else {
+      M.push(`Not finished: ${r.answered} of ${ITEMS.length} answered. Total so far: ${r.total}.`, "");
+    }
+    M.push("| No. | 领域 · Area | 得分 · Score |", "|---|---|---|");
+    r.ds.forEach(x => M.push(`| ${x.d.num} | ${x.d.zh} · ${x.d.en} | ${x.n ? x.sum : "–"} / 25${x.done ? "" : ` (${x.n}/5)`} |`));
+    M.push(`| | **总分 · Total** | **${r.total} / 125** |`, "");
+    if (r.complete) {
+      M.push("## 从这里开始 · Start here", "");
+      r.ds.filter(x => x.sum === r.top).forEach(x => {
+        M.push(`**${x.d.num} ${x.d.zh} · ${x.d.en}** (${x.sum} / 25)`, "",
+          `- ${x.d.fix.title.zh} — ${x.d.fix.text.zh}`, `- ${x.d.fix.title.en} — ${x.d.fix.text.en}`, "");
+      });
+    }
+    M.push("## 答案 · Answers", "");
+    for (const x of r.ds) {
+      M.push(`### ${x.d.num} ${x.d.zh} · ${x.d.en}: ${x.n ? x.sum : "–"} / 25`, "");
+      ITEMS.filter(it => it.d === x.d).forEach(it => {
+        const v = state.answers[it.id];
+        M.push(`${it.n}. **${Number.isInteger(v) ? v : "–"}** · ${it.zh} / ${it.en}`);
+      });
+      M.push("");
+    }
+    return M.join("\n");
+  }
+
+  async function saveMarkdown() {
+    const md = buildMarkdown();
+    const name = `Habit score ${todayStr()}.md`;
+    const status = $("#export-status");
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "Markdown", accept: { "text/markdown": [".md"] } }] });
+        const w = await h.createWritable();
+        await w.write(md);
+        await w.close();
+        status.textContent = L({ zh: `已保存 ${h.name}。`, en: `Saved ${h.name}.` });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const url = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+    const a = el("a", { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    status.textContent = L({ zh: `已下载 ${name}，请把它移到 Habit tracker / Machine。`, en: `Downloaded ${name}. Move it into Habit tracker / Machine.` });
+  }
+
+  async function copyMarkdown() {
+    const md = buildMarkdown();
+    const status = $("#export-status");
+    try {
+      await navigator.clipboard.writeText(md);
+      status.textContent = L({ zh: "已复制。可以贴到 Machine 的新笔记，或直接贴给 Claude。", en: "Copied. Paste it into a new note in Machine, or straight into Claude." });
+    } catch (e) {
+      const ta = el("textarea", { style: "position:fixed;left:-9999px;top:0" });
+      ta.value = md;
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+      status.textContent = ok ? L({ zh: "已复制。", en: "Copied." }) : L({ zh: "复制失败，请改用“保存为 Markdown”。", en: "Copy failed. Use Save as Markdown instead." });
+    }
+  }
+
+  $("#save-md").addEventListener("click", saveMarkdown);
+  $("#copy-md").addEventListener("click", copyMarkdown);
+  $("#clear-all").addEventListener("click", () => {
+    if (!window.confirm(L(T.clear))) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ lang: state.lang, answers: {} })); } catch (e) { /* nothing saved */ }
+    window.location.reload();
+  });
+
+  /* ---------- Start ---------- */
+  buildChips();
+  buildQuiz();
+  restore();
+  setLang(state.lang);
+  if (!storageOk) $("#storage-warn").hidden = false;
+  window.addEventListener("pagehide", () => save(true));
+})();
+</script>
+</body>
+</html>

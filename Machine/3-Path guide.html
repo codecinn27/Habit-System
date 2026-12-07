@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Path guide</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #141511;
+  --surface: #1c1d19;
+  --surface-2: #24251f;
+  --line: #34352e;
+  --grid: #2b2c26;
+  --ink: #ece7dc;
+  --ink-2: #a8a396;
+  --ink-3: #8f8b7e;
+  --gold: #d1a253;
+  --A: #338ced;
+  --B: #e76624;
+  --C: #00a888;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 70px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--gold); }
+b, strong { font-weight: 600; }
+code { font: 13.5px/1.4 ui-monospace, Consolas, monospace; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+
+.top { padding: 56px 20px 24px; }
+.eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-3); }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); line-height: 1.15; }
+.lede { margin: 10px 0 0; font: italic 18px/1.45 var(--serif); color: var(--gold); }
+.meta { margin: 12px 0 0; color: var(--ink-2); font-size: 14px; }
+
+nav.toc { position: sticky; top: 0; z-index: 20; background: rgba(20, 21, 17, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+nav.toc .wrap::-webkit-scrollbar { display: none; }
+nav.toc a { flex: none; font-size: 12.5px; color: var(--ink-2); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+nav.toc a:hover { border-color: var(--ink-3); color: var(--ink); }
+
+section.sec { padding-top: 40px; scroll-margin-top: 60px; }
+.sec-head { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 16px; }
+.sec-n { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); display: grid; place-items: center; font: italic 17px var(--serif); }
+.sec-head h2 { margin: 2px 0 2px; font-size: 24px; }
+.sec-sub { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.card { background: var(--surface); border-radius: 12px; padding: 20px 22px; margin: 0 0 12px; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card h4 { margin: 14px 0 6px; font-size: 15.5px; }
+.card p { margin: 0 0 10px; }
+.card p:last-child { margin-bottom: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+.note { font-size: 13px; color: var(--ink-3); }
+ul.tight { margin: 6px 0 0; padding-left: 20px; }
+ul.tight li { margin: 4px 0; }
+
+/* Recommendation */
+.rec { border-left: 4px solid var(--c); }
+.rec .rank { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rec .num { font: italic 26px/1 var(--serif); color: var(--gold); }
+.rec h3 { margin: 0; font-size: 20px; }
+.tag { display: inline-block; font-size: 12px; padding: 2px 10px; border: 1px solid var(--ink-3); border-radius: 999px; color: var(--ink); }
+.idline { font: italic 19px/1.5 var(--serif); color: var(--ink); margin: 0 0 12px; }
+.decide { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pill { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); cursor: pointer; font-size: 14.5px; }
+.pill input { position: absolute; opacity: 0; pointer-events: none; }
+.pill:has(input:checked) { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.pill:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Insights */
+ol.insights { margin: 0; padding: 0; list-style: none; counter-reset: i; }
+ol.insights li { counter-increment: i; position: relative; padding: 12px 0 12px 44px; border-top: 1px solid var(--grid); }
+ol.insights li:first-child { border-top: 0; padding-top: 2px; }
+ol.insights li::before { content: counter(i); position: absolute; left: 0; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); color: var(--gold); display: grid; place-items: center; font: italic 15px var(--serif); }
+ol.insights li:first-child::before { top: 2px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+thead th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+.tscroll { overflow-x: auto; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Skills chart: one series, one hue, value printed at the tip */
+.skills td.bar { width: 44%; vertical-align: middle; }
+.sbar { height: 10px; background: color-mix(in srgb, var(--A) 18%, var(--surface)); border-radius: 0 4px 4px 0; }
+.sbar i { display: block; height: 100%; background: var(--A); border-radius: 0 4px 4px 0; }
+.sbar:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.skills .who { display: block; color: var(--ink-3); font-size: 12.5px; }
+
+/* Plan */
+.phase { border-left: 3px solid var(--line); padding-left: 18px; margin: 0 0 4px; }
+.phase.now { border-left-color: var(--gold); }
+.phase .when { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.phase h3 { margin: 2px 0 8px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.check input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--gold); flex: none; cursor: pointer; }
+.check input:checked + span { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.check input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Modules */
+.track-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.track-head .sw { width: 12px; height: 12px; border-radius: 2px; background: var(--c); }
+.progress { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.module { border-top: 1px solid var(--grid); padding: 14px 0 6px; }
+.module:first-of-type { border-top: 0; padding-top: 4px; }
+.module h4 { margin: 0 0 6px; font-size: 16px; }
+.module h4 .code { color: var(--gold); font: italic 15px var(--serif); margin-right: 8px; }
+.lbp { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 4px 12px; font-size: 14.5px; }
+.lbp dt { color: var(--ink-3); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; padding-top: 2px; }
+.lbp dd { margin: 0; }
+.ten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.callout { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--ink-2); font-size: 14.5px; }
+.callout b { color: var(--ink); }
+.when-badge { white-space: nowrap; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.when-badge.go { border-color: var(--ink-3); color: var(--ink); }
+
+.tip { position: fixed; z-index: 50; max-width: 280px; background: #0e0f0c; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; pointer-events: none; box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+.tip strong { display: block; font-size: 15px; }
+.tip span { display: block; color: var(--ink-2); }
+footer { padding: 30px 20px 60px; color: var(--ink-3); font-size: 13px; }
+footer .wrap > * { margin: 0 0 6px; }
+
+@media (max-width: 720px) {
+  .cols, .ten { grid-template-columns: 1fr; }
+  .lbp { grid-template-columns: 1fr; }
+  .lbp dt { padding-top: 6px; }
+  .skills td.bar { width: 34%; }
+  .card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <p class="eyebrow">Path guide</p>
+  <h1>One bet: applied AI engineer</h1>
+  <p class="lede">Built from your 52 answers, your follow-up answers, and the 21 job postings you saved from Penang and the Klang Valley.</p>
+  <p class="meta">Recommendation, 3-year plan, and a learning track for each path. Tick items as you go; progress saves in this browser.</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#rec">Recommendation</a>
+    <a href="#said">What your answers said</a>
+    <a href="#money">RM15k math</a>
+    <a href="#plan">3-year plan</a>
+    <a href="#trackA">Track A · AI</a>
+    <a href="#trackB">Track B · Systems</a>
+    <a href="#trackC">Track C · EdTech</a>
+    <a href="#stick">Sticking to it</a>
+    <a href="#apply">Where to apply</a>
+    <a href="#review">Reviews</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1. Recommendation -->
+<section class="sec" id="rec" aria-labelledby="rec-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">1</span>
+    <div><h2 id="rec-h">My recommendation</h2><p class="sec-sub">One identity to go all in on, one skill to support it, one bet to test later.</p></div></div>
+
+  <article class="card rec" style="--c:var(--A)">
+    <div class="rank"><span class="num">1</span><h3>Applied AI engineer</h3><span class="tag">Your one bet</span></div>
+    <ul class="tight">
+      <li>Your highest total (69.3), and it held in all 6 drop-one-part checks.</li>
+      <li>It answers your biggest fear: AI replacing your work. Building AI is the seat the AI wave can't take away, and what you learn keeps stacking.</li>
+      <li>Penang is hiring for it: 8 of your 9 saved AI postings want Python, and 6 want RAG and evaluation of AI output.</li>
+      <li>It powers the other two: an AI tutor is RAG, agents and evaluation; production AI needs system design.</li>
+      <li><b>"All in" means all your learning hours go here, with your salary as the floor.</b> Your savings cover under 3 months, so don't quit to do it.</li>
+    </ul>
+  </article>
+
+  <article class="card rec" style="--c:var(--B)">
+    <div class="rank"><span class="num">2</span><h3>System design</h3><span class="tag">Supporting skill</span></div>
+    <ul class="tight">
+      <li>Tied for your strongest skill today (databases and distributed systems 3/5), and people already bring you hard bugs and "how does this fit together".</li>
+      <li>Production AI needs it: 7 of 9 postings mention monitoring, 4 of 9 Kubernetes or containers.</li>
+      <li>Not the identity: you scored "walk juniors through a design doc" 2/5 and said you'd rather build yourself. That is most of a staff architect's week.</li>
+    </ul>
+  </article>
+
+  <article class="card rec" style="--c:var(--C)">
+    <div class="rank"><span class="num">3</span><h3>EdTech founder</h3><span class="tag">Parked, with a test date</span></div>
+    <ul class="tight">
+      <li>Your highest desire score (87), and helping students matters to you (4/5).</li>
+      <li>But your 5/5 for pitching a parent is imagined: you've never done it. Selling, marketing and mobile are 1/5, and savings cover under 3 months.</li>
+      <li>Test it cheaply in 2029, or as a weekend experiment earlier, once Track A Phase 2 is done and savings reach 6 months. Your AI skills will build the product.</li>
+    </ul>
+  </article>
+
+  <div class="card">
+    <h3>Your identity line</h3>
+    <p class="idline">I am an AI engineer: I build AI, not just use it, and I trust my own judgement.</p>
+    <p class="small muted">Your call. Pick one, then tell Claude: it writes <b>Identity decision.md</b> and updates your personality profile.</p>
+    <div class="decide" role="radiogroup" aria-label="Your decision">
+      <label class="pill"><input type="radio" name="decision" value="A"><span>A · AI engineer</span></label>
+      <label class="pill"><input type="radio" name="decision" value="B"><span>B · Systems architect</span></label>
+      <label class="pill"><input type="radio" name="decision" value="C"><span>C · EdTech founder</span></label>
+      <label class="pill"><input type="radio" name="decision" value="later"><span>Not yet</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- 2. What your answers said -->
+<section class="sec" id="said" aria-labelledby="said-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">2</span>
+    <div><h2 id="said-h">What your answers actually said</h2><p class="sec-sub">The patterns under the scores.</p></div></div>
+  <div class="card">
+    <ol class="insights">
+      <li><b>You don't love one craft yet; you love an outcome.</b> Your gut check was 5/5/5, and you answered "not sure, all three" on four of the five desire questions. What you named clearly: RM15k a month by 35, a house for you and one for your mother within 3–6 years, free time, respect, and knowledge AI can't wipe out. So choose the path that reaches those most reliably. Interest tends to follow skill; it rarely comes first.</li>
+      <li><b>Your fear is starting over.</b> You wrote that AI might replace your work and that knowledge you can't stack is wasted. The path that compounds through the AI wave is the one that builds it.</li>
+      <li><b>All in, but with a thin cushion.</b> You chose "all in on one bet", yet savings cover under 3 months and family is worried about a startup. All in means one identity and all your learning hours, not quitting.</li>
+      <li><b>You're a builder.</b> You'd rather build than review other people's work, which fits a hands-on AI engineer far better than a staff architect.</li>
+      <li><b>The evidence is thin everywhere, and that's fine.</b> 0 hours on AI in the last 6 months, LLM apps 1/5, a YOLO project from university. The identity has to be earned with reps, which is why the plan starts at 5 minutes a day.</li>
+      <li><b>Your habit audit is 79: High, "starting over again and again".</b> The plan needs a system, not motivation. Your own planning note already has the method (section 8).</li>
+      <li><b>You live where the jobs are.</b> Penang's chip and manufacturing companies, the industry you avoided as a fixed path, are now hiring AI engineers: congatec (4 roles), Oppstar, Jabil, BizLink. AI work there isn't a fixed path.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 3. Money -->
+<section class="sec" id="money" aria-labelledby="money-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">3</span>
+    <div><h2 id="money-h">The RM15k math</h2><p class="sec-sub">What each path pays in Malaysia, and what RM15k by 35 takes.</p></div></div>
+  <div class="card">
+    <p>From about <b>RM4.2k a month</b> (your 27 Nov note) to <b>RM15k by September 2036</b> needs about <b>14% growth a year, every year</b>. A normal raise is 3–5%. The rest comes from switching into scarcer, better-paid skills, which is what Track A does. Side income counts too: you said any mix of job and business is fine.</p>
+    <div class="tscroll">
+      <table>
+        <thead><tr><th scope="col">Path</th><th scope="col">Monthly pay in Malaysia (estimates)</th><th scope="col">RM15k by 35?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">General software engineer</th><td>Bayan Lepas average about RM5.5k; senior about RM8.1k; principal about RM11.3k (Indeed, national averages for senior and principal)</td><td>Unlikely on salary alone</td></tr>
+          <tr><th scope="row">AI engineer</th><td>Junior RM7–9k · mid RM9–14k · senior RM14–20k · lead RM20–28k+. Penang band RM9–18k. Remote work for overseas clients RM15–30k+ (Second Talent)</td><td><b>Yes, at senior level</b></td></tr>
+          <tr><th scope="row">Systems architect</th><td>Lead or architect RM12–25k (Second Talent, national)</td><td>Yes, but at lead level, which means leading people</td></tr>
+          <tr><th scope="row">EdTech founder</th><td>Your own target: 1,000 users × RM30 = RM30k a month in revenue, before costs</td><td>Possible; widest range of outcomes, timing unknown</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h4>A realistic AI-track money path</h4>
+    <ul class="tight">
+      <li><b>2027:</b> learning while employed; salary plus some freelance.</li>
+      <li><b>2028:</b> first AI role, junior band (about RM7–9k).</li>
+      <li><b>2030:</b> mid-level (about RM9–14k).</li>
+      <li><b>2033 onward:</b> senior (about RM14–20k), reaching RM15k by 35. Freelance AI work for SMEs can get you there sooner.</li>
+    </ul>
+    <p class="note" style="margin-top:12px">These are recruiter and salary-site estimates (December 2026), and they disagree. One AI-training vendor quotes much higher bands, and Penang usually pays below KL. Check them against real offers. Sources are listed at the bottom.</p>
+  </div>
+</section>
+
+<!-- 4. Plan -->
+<section class="sec" id="plan" aria-labelledby="plan-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">4</span>
+    <div><h2 id="plan-h">Your 3-year plan</h2><p class="sec-sub">December 2026 to December 2029. Your pace: finish P14 while AI starts at 5 minutes a day.</p></div></div>
+
+  <div class="card phase now">
+    <div class="when">Phase 0 · now → 28 Feb 2027</div>
+    <h3>Start tiny</h3>
+    <label class="check"><input type="checkbox" data-k="p0-date"><span>Pick P14's ship date. I suggest <b>28 Feb 2027</b>, so "finish P14 first" can't drift into a year.</span></label>
+    <label class="check"><input type="checkbox" data-k="p0-rep"><span>Do the AI rep every night at 10pm: 5 minutes minimum (section 8).</span></label>
+    <label class="check"><input type="checkbox" data-k="p0-log"><span>Log <code>ai-reps: true/false</code> in your daily note, next to <code>full-recall</code>.</span></label>
+    <label class="check"><input type="checkbox" data-k="p0-exit"><span><b>Exit:</b> P14 shipped · an AI rep on 45 of 60 days · one script that calls an LLM API.</span></label>
+  </div>
+
+  <div class="card phase">
+    <div class="when">Phase 1 · Mar → Jun 2027 · 7–10 hours a week</div>
+    <h3>Applied AI foundations</h3>
+    <label class="check"><input type="checkbox" data-k="p1-mods"><span>Modules A1–A3 (Track A).</span></label>
+    <label class="check"><input type="checkbox" data-k="p1-proj"><span><b>Project 1, P14 Rules Assistant:</b> answers board-game rule questions from the rulebooks, with citations, plus a 30-question test set. P14 becomes your first AI portfolio piece.</span></label>
+    <label class="check"><input type="checkbox" data-k="p1-exit"><span><b>Exit:</b> you can explain RAG end to end, out loud, without notes.</span></label>
+  </div>
+
+  <div class="card phase">
+    <div class="when">Phase 2 · Jul → Oct 2027 · 10–15 hours a week</div>
+    <h3>Production AI</h3>
+    <label class="check"><input type="checkbox" data-k="p2-mods"><span>Modules A4–A6 (Track A).</span></label>
+    <label class="check"><input type="checkbox" data-k="p2-proj"><span><b>Project 2, factory document assistant:</b> an agent over datasheets and SOP-style documents, with evaluations, tracing (Langfuse), an API (FastAPI) and a deployed container. It mirrors what congatec and Oppstar describe.</span></label>
+    <label class="check"><input type="checkbox" data-k="p2-exit"><span><b>Exit:</b> deployed, with an evaluation report you can show in interviews.</span></label>
+  </div>
+
+  <div class="card phase">
+    <div class="when">Phase 3 · Nov 2027 → Feb 2028</div>
+    <h3>Make the jump</h3>
+    <label class="check"><input type="checkbox" data-k="p3-review"><span>December 2027: 1-year review. Re-run the identity questionnaire and the habit scoring.</span></label>
+    <label class="check"><input type="checkbox" data-k="p3-cv"><span>Portfolio page and LinkedIn rewritten around "AI engineer", with both projects.</span></label>
+    <label class="check"><input type="checkbox" data-k="p3-apply"><span>15 or more applications to Penang and KL AI roles (section 9).</span></label>
+    <label class="check"><input type="checkbox" data-k="p3-exit"><span><b>Exit:</b> an AI title, or a role where AI is most of the work.</span></label>
+  </div>
+
+  <div class="card phase">
+    <div class="when">Year 2 · 2028</div>
+    <h3>Become the engineer</h3>
+    <label class="check"><input type="checkbox" data-k="y2-ship"><span>Ship AI to production at work.</span></label>
+    <label class="check"><input type="checkbox" data-k="y2-sd"><span>One system design problem a week, AI-flavoured (Track B).</span></label>
+    <label class="check"><input type="checkbox" data-k="y2-free"><span>First freelance AI client for an SME. Side income counts toward RM15k.</span></label>
+    <label class="check"><input type="checkbox" data-k="y2-teach"><span>Teach weekly: one post or short video on what you built. It serves your "inspire others" goal and builds the audience an EdTech launch needs.</span></label>
+  </div>
+
+  <div class="card phase">
+    <div class="when">Year 3 · 2029</div>
+    <h3>Grow, then test the bet</h3>
+    <label class="check"><input type="checkbox" data-k="y3-mid"><span>Move into the mid-level band (about RM9–14k).</span></label>
+    <label class="check"><input type="checkbox" data-k="y3-save"><span>Savings at 6 months of living costs.</span></label>
+    <label class="check"><input type="checkbox" data-k="y3-test"><span>Run the EdTech test (Track C, steps C1–C3).</span></label>
+    <label class="check"><input type="checkbox" data-k="y3-review"><span>December 2029: 3-year review. Does EdTech graduate from test to company?</span></label>
+  </div>
+</section>
+
+<!-- 5. Track A -->
+<section class="sec" id="trackA" aria-labelledby="ta-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">5</span>
+    <div><h2 id="ta-h">Track A · Applied AI engineer</h2><p class="sec-sub">Your bet. What Penang wants, and the order to learn it.</p></div></div>
+
+  <div class="card">
+    <h3>Applied or ML? You said "not sure"</h3>
+    <ul class="tight">
+      <li><b>Applied AI engineer:</b> builds products on top of existing models: prompts, RAG, agents, evaluation, deployment. This is what 8 of your 9 postings hire for.</li>
+      <li><b>ML engineer:</b> trains and fine-tunes the models; heavier maths and data. Only 2 of 9 mention training or fine-tuning.</li>
+      <li><b>Computer vision:</b> your university YOLO project fits Penang's inspection work (Jabil edge AI, TT Vision machine vision). A later niche, not the start.</li>
+    </ul>
+    <p class="callout" style="margin-top:12px"><b>Start applied.</b> Keep ML and computer vision as options for years 2–3.</p>
+  </div>
+
+  <div class="card">
+    <h3>What your 9 saved AI postings ask for</h3>
+    <p class="small muted">Number of postings that mention each skill (keyword count, so treat it as rough). Hover over or tab to a bar to see which companies.</p>
+    <div class="tscroll">
+      <table class="skills" id="skills"></table>
+    </div>
+  </div>
+
+  <div class="card" data-track="A">
+    <div class="track-head"><span class="sw" style="--c:var(--A)" aria-hidden="true"></span><h3 style="margin:0">Modules, in order</h3><span class="progress" data-progress="A"></span></div>
+    <p class="small muted" style="margin-top:8px">Each module: build first, explain it out loud as if teaching, then write 5–10 Anki cards. That's your Justin Sung learning method plus your Anki habit, aimed at the work.</p>
+
+    <div class="module">
+      <h4><span class="code">A1</span>Python for AI</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Type hints, async, virtual environments, FastAPI basics, pytest.</dd>
+      <dt>Build</dt><dd>A command-line tool that sends a prompt to an LLM API and saves the reply.</dd>
+      <dt>Proof</dt><dd>A small repo with tests.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A1"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A2</span>How LLMs behave</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Tokens and context windows, prompting, structured output (JSON schema), tool calling, picking a model for cost and speed.</dd>
+      <dt>Build</dt><dd>A script that turns a messy rulebook page into clean JSON.</dd>
+      <dt>Proof</dt><dd>Explain context windows and tool calls in your own words, no notes.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A2"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A3</span>Retrieval and RAG</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Chunking, embeddings, vector search with pgvector (Postgres, which you already use through Supabase), hybrid search, reranking, citations, refusing when unsure.</dd>
+      <dt>Build</dt><dd>Project 1: P14 Rules Assistant.</dd>
+      <dt>Proof</dt><dd>A 30-question test set, most answers right and cited.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A3"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A4</span>Evaluation and tracing</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Golden test sets, LLM-as-judge checked by you, regression runs before every change, Langfuse traces and user feedback.</dd>
+      <dt>Build</dt><dd>An evaluation harness for Project 1.</dd>
+      <dt>Proof</dt><dd>A before-and-after report on one change.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A4"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A5</span>Agents and tools</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Tool use, planning loops, memory, MCP servers, LangGraph, human approval steps, guardrails.</dd>
+      <dt>Build</dt><dd>An agent with 3 tools: search documents, query a database, draft a report.</dd>
+      <dt>Proof</dt><dd>Traces of multi-step runs, including one failure you found and fixed.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A5"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A6</span>Production and security</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Docker, CI, deployment, caching, rate limits, cost tracking, prompt injection (OWASP Top 10 for LLMs), secrets, personal data.</dd>
+      <dt>Build</dt><dd>Project 2, deployed.</dd>
+      <dt>Proof</dt><dd>A one-page runbook and a monitoring view.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A6"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A7</span>Penang domain fluency</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>What factory documents look like: SOPs, datasheets, yield and shift reports, MES and WMS systems. Ask people you know in semiconductor what slows them down.</dd>
+      <dt>Proof</dt><dd>Someone in the industry says Project 2's documents and questions feel real.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A7"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">A8</span>Later options</h4>
+      <dl class="lbp"><dt>Learn</dt><dd>Fine-tuning (LoRA), or refresh computer vision (YOLO → defect detection) for inspection roles.</dd></dl>
+      <label class="check"><input type="checkbox" data-k="A8"><span>Done</span></label>
+    </div>
+    <h4>Resources</h4>
+    <ul class="tight small">
+      <li>Chip Huyen, <i>AI Engineering</i> (O'Reilly, 2025): the map of the whole field.</li>
+      <li>Jay Alammar &amp; Maarten Grootendorst, <i>Hands-On Large Language Models</i>: how the models work, with code.</li>
+      <li>Anthropic, "Building effective agents": when to use agents and when not to.</li>
+      <li>Hamel Husain's posts on evaluations: how to test AI output properly.</li>
+      <li>Official docs: Model Context Protocol, LangGraph, Langfuse, FastAPI, pgvector.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. Track B -->
+<section class="sec" id="trackB" aria-labelledby="tb-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">6</span>
+    <div><h2 id="tb-h">Track B · System design</h2><p class="sec-sub">Your supporting skill. One problem a week, Sunday, 60–90 minutes.</p></div></div>
+  <div class="card" data-track="B">
+    <div class="track-head"><span class="sw" style="--c:var(--B)" aria-hidden="true"></span><h3 style="margin:0">Modules</h3><span class="progress" data-progress="B"></span></div>
+    <p class="small muted" style="margin-top:8px">For each problem, write a one-page design doc. It's the part you scored 2/5, practised in small doses.</p>
+    <div class="module">
+      <h4><span class="code">B1</span>Foundations</h4>
+      <p class="small" style="margin:0 0 4px">HTTP, database indexes and transactions, caching, queues, back-pressure.</p>
+      <label class="check"><input type="checkbox" data-k="B1"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">B2</span>Scaling patterns</h4>
+      <p class="small" style="margin:0 0 4px">Load balancing, replication, sharding, consistency, idempotency, rate limiting.</p>
+      <label class="check"><input type="checkbox" data-k="B2"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">B3</span>The classic ten</h4>
+      <div class="ten">
+        <label class="check"><input type="checkbox" data-k="B3-url"><span>URL shortener</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-rate"><span>Rate limiter</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-chat"><span>Chat app (WhatsApp)</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-feed"><span>News feed</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-video"><span>Video platform (YouTube)</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-auto"><span>Search autocomplete</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-notif"><span>Notification system</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-pay"><span>Payments</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-crawl"><span>Web crawler</span></label>
+        <label class="check"><input type="checkbox" data-k="B3-cache"><span>Distributed cache</span></label>
+      </div>
+    </div>
+    <div class="module">
+      <h4><span class="code">B4</span>AI system design</h4>
+      <p class="small" style="margin:0 0 4px">RAG at scale, keeping a vector index fresh (including deletions), a model gateway with fallbacks, load balancing across model providers, caching and cost. These come straight from the congatec postings.</p>
+      <label class="check"><input type="checkbox" data-k="B4"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">B5</span>Running systems</h4>
+      <p class="small" style="margin:0 0 4px">Kubernetes basics, Prometheus and Grafana, SLOs, incident response.</p>
+      <label class="check"><input type="checkbox" data-k="B5"><span>Done</span></label>
+    </div>
+    <h4>Resources</h4>
+    <ul class="tight small">
+      <li>Alex Xu, <i>System Design Interview</i>, volumes 1 and 2.</li>
+      <li>Martin Kleppmann, <i>Designing Data-Intensive Applications</i>.</li>
+      <li>ByteByteGo (newsletter and videos).</li>
+    </ul>
+    <p class="callout" style="margin-top:12px"><b>If B ever becomes the identity:</b> the route is senior, then staff, at a company running systems at large scale. Most of those roles are in KL or Singapore, and staff work is mostly design docs, reviews and getting teams to agree.</p>
+  </div>
+</section>
+
+<!-- 7. Track C -->
+<section class="sec" id="trackC" aria-labelledby="tc-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">7</span>
+    <div><h2 id="tc-h">Track C · EdTech founder</h2><p class="sec-sub">Parked, not dropped. Test it cheaply before it costs you anything big.</p></div></div>
+  <div class="card" data-track="C">
+    <div class="track-head"><span class="sw" style="--c:var(--C)" aria-hidden="true"></span><h3 style="margin:0">The test</h3><span class="progress" data-progress="C"></span></div>
+    <div class="cols" style="margin-top:12px">
+      <div><h4 style="margin-top:0">Why it's parked</h4>
+        <ul class="tight small"><li>Savings cover under 3 months.</li><li>Pitching is untested (5/5 imagined).</li><li>Selling, marketing and mobile are 1/5.</li><li>Family is worried about a startup.</li></ul></div>
+      <div><h4 style="margin-top:0">Why it's kept</h4>
+        <ul class="tight small"><li>Your highest desire score (87).</li><li>Helping students matters to you (4/5).</li><li>Short study videos scored 4/5 for energy.</li><li>Track A builds the product's engine.</li></ul></div>
+    </div>
+    <h4>Gates: un-park only when all four are true</h4>
+    <label class="check"><input type="checkbox" data-k="C-g1"><span>Track A Phase 2 done.</span></label>
+    <label class="check"><input type="checkbox" data-k="C-g2"><span>Savings cover 6 months of living costs.</span></label>
+    <label class="check"><input type="checkbox" data-k="C-g3"><span>10 parent conversations done.</span></label>
+    <label class="check"><input type="checkbox" data-k="C-g4"><span>5 or more pre-sales or deposits.</span></label>
+    <h4>Test steps</h4>
+    <div class="module">
+      <h4><span class="code">C1</span>Talk to 5 parents</h4>
+      <p class="small" style="margin:0 0 4px">Start with Chinese-school parents, where your English and Mandarin fit; national schools need Bahasa Melayu, so a partner later. Use <i>The Mom Test</i> (Rob Fitzpatrick): ask about their child's last week, not your idea.</p>
+      <label class="check"><input type="checkbox" data-k="C1"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">C2</span>Make 3 short videos</h4>
+      <p class="small" style="margin:0 0 4px">One Form 4 topic, three angles. See which one people watch and share.</p>
+      <label class="check"><input type="checkbox" data-k="C2"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">C3</span>Price test</h4>
+      <p class="small" style="margin:0 0 4px">Offer a RM30/month study plan as a pre-sale. Your first real pitch will show whether the 5/5 was true.</p>
+      <label class="check"><input type="checkbox" data-k="C3"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">C4</span>Smallest AI version</h4>
+      <p class="small" style="margin:0 0 4px">A study-plan generator plus RAG over syllabus notes, built with Track A skills.</p>
+      <label class="check"><input type="checkbox" data-k="C4"><span>Done</span></label>
+    </div>
+    <div class="module">
+      <h4><span class="code">C5</span>Business basics</h4>
+      <p class="small" style="margin:0 0 4px">Compare Pandai and MC+, work out what each paying user earns you after costs, and check PDPA rules for children's data. Your founder skills (consumer panel, competitors, CFO) help here.</p>
+      <label class="check"><input type="checkbox" data-k="C5"><span>Done</span></label>
+    </div>
+    <p class="note" style="margin-top:12px">Lens note: your BaZi chart's "build your own thing" decade (甲午) starts in February 2028, the same window as this test. Treat it as a lens, not a reason.</p>
+  </div>
+</section>
+
+<!-- 8. Sticking to it -->
+<section class="sec" id="stick" aria-labelledby="st-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">8</span>
+    <div><h2 id="st-h">How you'll stick to it</h2><p class="sec-sub">Your habit audit is 79, "starting over again and again". Your own planning note already has the fix.</p></div></div>
+  <div class="card">
+    <p class="small muted">The five steps from <b>Real goals and planning.md</b> in your second brain, applied to AI:</p>
+    <div class="tscroll">
+      <table>
+        <thead><tr><th scope="col">Your step</th><th scope="col">Applied to AI</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1 · Realistic goal</th><td>5 minutes a day while you finish P14.</td></tr>
+          <tr><th scope="row">2 · Specific action</th><td>"Open the ai-lab repo and run or change one cell." Never "study AI".</td></tr>
+          <tr><th scope="row">3 · Minimum version</th><td>Bad day: 5 minutes. Good day: 30–60 minutes.</td></tr>
+          <tr><th scope="row">4 · Time and place</th><td>10pm, your sharpest hour, at the same desk. Leave the laptop open on the repo before dinner, and charge your phone outside the room.</td></tr>
+          <tr><th scope="row">5 · Review, don't restart</th><td>Sunday, 15 minutes. A missed day means the minimum version tomorrow, never "start again on Monday".</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="tight" style="margin-top:12px">
+      <li><b>Ramp rule:</b> add 5 minutes every 2 weeks when you hit 5 of 7 days. About 60 minutes a night by June 2027 gives Phase 1 its 7–10 hours a week.</li>
+      <li><b>Anki stays:</b> 5–10 cards per module, so you rely less on AI for judgement.</li>
+      <li><b>Start with your weakest area:</b> open <a href="Habit scoring system.html">Habit scoring system.html</a>, find your highest-scoring area, and apply its fix first.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. Where to apply -->
+<section class="sec" id="apply" aria-labelledby="ap-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">9</span>
+    <div><h2 id="ap-h">Where to apply</h2><p class="sec-sub">From your saved research. Most ask for "several years", so two deployed projects with evaluation reports are your edge.</p></div></div>
+  <div class="card">
+    <div class="tscroll">
+      <table>
+        <thead><tr><th scope="col">Company · role</th><th scope="col">What they want</th><th scope="col">When</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">TP · Automation Developer, AI &amp; Digital Engineering</th><td>RPA, Power Platform, Python, LLM assistants</td><td><span class="when-badge go">First jump, after Phase 1</span></td></tr>
+          <tr><th scope="row">Bitdeer · AI Engineering Graduate Talent Trainee</th><td>AI cloud platform; graduate intake</td><td><span class="when-badge go">Check eligibility now</span></td></tr>
+          <tr><th scope="row">BizLink · Software/AI Engineer</th><td>Agentic systems and full-stack work in manufacturing. Strong use of coding assistants is mandatory, which your Claude Code habit covers.</td><td><span class="when-badge go">After Phase 2</span></td></tr>
+          <tr><th scope="row">Oppstar · AI Agent Engineer</th><td>Agents for chip design and manufacturing; RAG; LangChain or LlamaIndex</td><td><span class="when-badge go">After Phase 2</span></td></tr>
+          <tr><th scope="row">congatec · AI Engineer</th><td>Agents from prototype to production; RAG; MCP; evaluations; Langfuse</td><td><span class="when-badge go">After Phase 2</span></td></tr>
+          <tr><th scope="row">congatec · AI Data Ingestion, AI Platform, AI Security &amp; Reliability</th><td>RAG data pipelines; Kubernetes; security testing</td><td><span class="when-badge">Later, if you lean into data or platform work</span></td></tr>
+          <tr><th scope="row">Jabil · Edge AI Engineer</th><td>C++, TensorFlow Lite or ONNX; 3+ years</td><td><span class="when-badge">Later, computer-vision niche</span></td></tr>
+          <tr><th scope="row">TT Vision · Software Development Senior Engineer</th><td>Machine vision and deep learning for inspection</td><td><span class="when-badge">Later, computer-vision niche</span></td></tr>
+          <tr><th scope="row">Motorola Solutions · Cloud AI Integration Developer</th><td>Cloud (AWS, Azure, GCP), MLOps, DevSecOps</td><td><span class="when-badge">Later</span></td></tr>
+          <tr><th scope="row">Lavu Tech · AI Data &amp; Semantic Modeling Engineer</th><td>7+ years; RAG over enterprise data warehouses</td><td><span class="when-badge">Later</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Reviews -->
+<section class="sec" id="review" aria-labelledby="rv-h">
+  <div class="sec-head"><span class="sec-n" aria-hidden="true">10</span>
+    <div><h2 id="rv-h">Reviews</h2><p class="sec-sub">Review, don't restart.</p></div></div>
+  <div class="card">
+    <ul class="tight">
+      <li><b>Every Sunday (15 minutes):</b> count your AI reps and hours, pick next week's one small step.</li>
+      <li><b>Monthly:</b> tick this guide and write one line on what changed.</li>
+      <li><b>December 2027:</b> 1-year review. Re-run the identity questionnaire and the habit scoring.</li>
+      <li><b>December 2029:</b> 3-year review and the EdTech gate decision.</li>
+    </ul>
+    <p class="callout" style="margin-top:12px"><b>Escape hatch:</b> if after 8 weeks of real LLM work you dislike it, come back and we re-plan. The goal stays the same: RM15k, the houses, free time. Only the vehicle can change.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Salary sources (estimates, checked Dec 2026):</b>
+      <a href="https://www.secondtalent.com/developer-rate-card/ai-engineer-malaysia/">Second Talent, AI engineer Malaysia</a> ·
+      <a href="https://www.secondtalent.com/developer-rate-card/malaysia/">Second Talent, Malaysia developer rates</a> ·
+      <a href="https://malaysia.indeed.com/career/software-developer/salaries">Indeed Malaysia, software developer salaries</a> ·
+      <a href="https://www.aitraining2u.com/blog/ai-engineer-salary-malaysia-2026.html">AITraining2U (a higher, vendor estimate)</a></p>
+    <p><b>Job data:</b> your 21 saved postings in <i>Agentic AI course / Interview research</i> (9 AI, 11 software, 1 embedded).</p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script>
+"use strict";
+(function () {
+  /* Skill counts across the 9 postings in Interview research / AI Engineer (keyword match). */
+  const SKILLS = [
+    ["Python", 8, "Oppstar, Lavu Tech, congatec ×3, Bitdeer, Motorola, Jabil"],
+    ["Monitoring and observability", 7, "congatec ×4, Bitdeer, Motorola, Jabil"],
+    ["Production delivery and operations", 7, "congatec ×4, Bitdeer, Motorola, Jabil"],
+    ["RAG", 6, "Oppstar, Lavu Tech, congatec ×2, Bitdeer, Motorola"],
+    ["Evaluating AI output", 6, "Oppstar, congatec ×2, Bitdeer, Motorola, Jabil"],
+    ["Security", 6, "congatec ×3, Bitdeer, Motorola, Jabil"],
+    ["Manufacturing, chip or embedded context", 6, "Oppstar, congatec ×4, Jabil"],
+    ["Agents", 5, "Oppstar, congatec ×2, Bitdeer, Motorola"],
+    ["APIs and integration", 5, "Oppstar, Lavu Tech, Bitdeer, congatec, Motorola"],
+    ["MCP and tool integration", 4, "Oppstar, congatec ×2, Bitdeer"],
+    ["Kubernetes and containers", 4, "Bitdeer, congatec, Motorola, Jabil"],
+    ["Vector databases and embeddings", 3, "Oppstar, Lavu Tech, congatec"],
+    ["SQL and data platforms", 3, "Lavu Tech, congatec, Bitdeer"],
+    ["Agent frameworks (LangChain, LangGraph, LlamaIndex)", 2, "Oppstar, congatec"],
+    ["Model training and fine-tuning", 2, "Bitdeer, Jabil"],
+    ["Cloud (AWS, Azure, GCP)", 2, "Motorola, Jabil"]
+  ];
+  const TOTAL = 9;
+  const KEY = "path-guide-v1";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else e.setAttribute(k, String(v));
+    }
+    for (const k of kids.flat()) if (k != null) e.append(typeof k === "object" ? k : document.createTextNode(String(k)));
+    return e;
+  }
+
+  /* Tooltip: enhances only; every value is also printed. */
+  const tip = $("#tip");
+  function bindTip(node, lines) {
+    node.setAttribute("tabindex", "0");
+    const show = () => {
+      tip.replaceChildren(el("strong", { text: lines[0] }), ...lines.slice(1).map(l => el("span", { text: l })));
+      tip.hidden = false;
+      const r = node.getBoundingClientRect();
+      const x = Math.max(8, Math.min(r.left + r.width / 2 - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8));
+      let y = r.top - tip.offsetHeight - 8;
+      if (y < 8) y = r.bottom + 8;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    };
+    const hide = () => { tip.hidden = true; };
+    node.addEventListener("pointerenter", show);
+    node.addEventListener("pointerleave", hide);
+    node.addEventListener("focus", show);
+    node.addEventListener("blur", hide);
+  }
+  window.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  /* Skills table with in-row bars (the table is also the accessible view). */
+  const table = $("#skills");
+  table.append(el("thead", null, el("tr", null,
+    el("th", { scope: "col", text: "Skill" }), el("th", { scope: "col", text: "Share of postings" }), el("th", { scope: "col", class: "num", text: "Postings" }))));
+  const tb = el("tbody");
+  for (const [name, n, who] of SKILLS) {
+    const bar = el("div", { class: "sbar", role: "img", "aria-label": `${name}: ${n} of ${TOTAL} postings` }, el("i", { style: `width:${(n / TOTAL) * 100}%` }));
+    bindTip(bar, [`${n} of ${TOTAL}`, name, who]);
+    tb.append(el("tr", null,
+      el("th", { scope: "row" }, name, el("span", { class: "who", text: who })),
+      el("td", { class: "bar" }, bar),
+      el("td", { class: "num", text: `${n}/${TOTAL}` })));
+  }
+  table.append(tb);
+
+  /* Saved progress and decision */
+  let state = { checks: {}, decision: null };
+  let storageOk = true;
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") state = { checks: s.checks || {}, decision: s.decision || null }; }
+  catch (e) { storageOk = false; }
+  const save = () => { if (!storageOk) return; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOk = false; } };
+
+  for (const cb of $$("input[type=checkbox][data-k]")) {
+    cb.checked = !!state.checks[cb.dataset.k];
+    cb.addEventListener("change", () => { state.checks[cb.dataset.k] = cb.checked; save(); progress(); });
+  }
+  for (const r of $$("input[name=decision]")) {
+    r.checked = state.decision === r.value;
+    r.addEventListener("change", () => { state.decision = r.value; save(); });
+  }
+  function progress() {
+    for (const p of $$("[data-progress]")) {
+      const box = p.closest("[data-track]");
+      const all = $$("input[type=checkbox][data-k]", box);
+      const done = all.filter(c => c.checked).length;
+      p.textContent = `${done} / ${all.length} done`;
+    }
+  }
+  progress();
+})();
+</script>
+</body>
+</html>

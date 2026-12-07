@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Skills to Learn</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2230; --muted:#667085; --line:#e4e7ec; --accent:#4f46e5; --drop:#eef2ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12141a; --card:#1b1f29; --text:#e8eaf0; --muted:#98a2b3; --line:#2b3140; --accent:#818cf8; --drop:#262b45; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px 64px; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1100px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:36px 0 4px; }
+  p.hint { color:var(--muted); margin:0 0 12px; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:var(--bg); }
+  tr:last-child td { border-bottom:0; }
+  td.handle { width:28px; color:var(--muted); cursor:grab; user-select:none; text-align:center; padding-right:0; }
+  td.num { width:40px; color:var(--muted); }
+  td.center, th.center { text-align:center; width:90px; }
+  tr.dragging { opacity:.4; }
+  tr.over-top td { box-shadow:inset 0 2px 0 var(--accent); }
+  tr.over-bottom td { box-shadow:inset 0 -2px 0 var(--accent); }
+  tr:hover td { background:var(--drop); }
+  tr.done td.title, tr.done td.desc { color:var(--muted); }
+  tr.done td.title a { text-decoration:line-through; }
+  a { color:var(--accent); text-decoration:none; font-weight:600; }
+  a:hover { text-decoration:underline; }
+  .tags { color:var(--muted); font-size:13px; }
+  .prio { display:inline-block; margin-top:4px; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+  .prio.High { background:#dcfce7; color:#166534; }
+  .prio.Medium { background:#fef3c7; color:#92400e; }
+  .prio.Low { background:#e5e7eb; color:#4b5563; }
+  input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); cursor:pointer; }
+  input[type=number] { width:64px; padding:5px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font:inherit; text-align:center; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-top:6px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--accent); width:0; transition:width .2s; }
+  .stat { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin:8px 2px 0; }
+  button { background:none; border:1px solid var(--line); color:var(--muted); padding:5px 12px; border-radius:6px; cursor:pointer; font:inherit; font-size:13px; }
+  button:hover { color:var(--text); border-color:var(--muted); }
+  .top { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>AI Skills to Learn</h1>
+      <p class="hint" style="margin:0">Drag the ⋮⋮ handle to reorder. Everything saves automatically in this browser.</p>
+    </div>
+    <button id="reset">Reset</button>
+  </div>
+
+  <h2>Skills, ranked by how often they appear (out of 10 postings)</h2>
+  <p class="hint">Rate yourself 1–10 in the Score column.</p>
+  <div class="card"><table id="skills">
+    <thead><tr><th></th><th>#</th><th>Skill</th><th class="center">Postings</th><th class="center">Score (1-10)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="stat"><span id="skillStat"></span><span></span></div>
+
+  <h2>Projects</h2>
+  <p class="hint">Tick the checkbox when a project is done.</p>
+  <div class="card"><table id="projects">
+    <thead><tr><th></th><th>No</th><th>Title</th><th>Skills learned</th><th>Description and why this priority</th><th class="center">Done</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="stat"><span id="projStat"></span><span></span></div>
+  <div class="bar"><i id="projBar"></i></div>
+</main>
+
+<script>
+const DEFAULT_SKILLS = [
+  ["Python",9],["LLM app development and prompt engineering",7],["RAG: embeddings, vector search, hybrid retrieval",6],
+  ["Tool use, MCP and API integration",6],["AI observability and monitoring (Langfuse, drift)",6],
+  ["Agent design and frameworks (LangGraph, CrewAI)",5],["Evaluation and guardrails",5],["Backend APIs (FastAPI, async, SSE)",5],
+  ["Docker, CI/CD, shipping to production",5],["Cloud (AWS, Azure or GCP)",4],["Data engineering: SQL, ETL, data quality",4],
+  ["Communication and turning business needs into solutions",4],["AI security (prompt injection, OWASP LLM Top 10)",4],
+  ["Embedded or manufacturing domain knowledge",5],["Kubernetes, infrastructure-as-code, MLOps",3],
+  ["Demo frontend (Streamlit, React)",3],["Edge AI (quantisation, ONNX, C++)",1]
+].map(([name,postings],i)=>({id:"s"+i,name,postings,score:""}));
+
+const BASE_PROJECTS = [
+  ["Design a RAG-based Q&A agent","https://codemia.io/agentic-ai/design-a-rag-based-qa-agent","RAG (embeddings, vector search, hybrid retrieval), prompt engineering, evaluation, hallucination control, observability","Start here. RAG appears in 6 of 10 postings, and LLM apps in 7. Every later agent reuses retrieval. It maps to Project 1 (Engineering Knowledge Assistant) and Project 3 (data ingestion)."],
+  ["Design a customer support agent","https://codemia.io/agentic-ai/design-a-customer-support-agent","Tool use and API integration (MCP), agent orchestration, human-in-the-loop, guardrails, RAG plus actions","This is RAG plus actions. It matches the Lavu, Motorola and congatec \"support and automation\" wording, and Project 2 (ticket triage agent). Do it second, since it builds on #1."],
+  ["Design a deep research agent","https://codemia.io/agentic-ai/design-a-deep-research-agent","Planning and reasoning, multi-step and multi-agent flows, memory, reflection, tool use","This covers what the Oppstar posting asks for: planning, reasoning, memory, tool use and reflection. It is the most advanced agent design here and the strongest interview talking point."],
+  ["Design a code generation agent","https://codemia.io/agentic-ai/design-a-code-generation-agent","Tool use, sandboxed execution, self-correction loops, test-driven evaluation, security","It is relevant to Motorola's \"agentic AI across the development lifecycle\" and Bitdeer's sandbox execution. Its tests-as-feedback loop is a good evaluation pattern. It is more niche, so it comes after the core agent skills."],
+  ["Design an AI travel planning agent","https://codemia.io/agentic-ai/design-an-ai-travel-planning-agent","API and tool integration, constraint-based planning, multi-source aggregation","This is good practice for tool calling and planning, but travel isn't a domain any of your postings mention. Do it near the end, or skip it if time is short."]
+].map(([title,url,skills,desc],i)=>({id:"p"+i,title,url,skills,desc,done:false}));
+
+const NEW_PROJECTS = [
+  ["n0","Design a query understanding system","https://codemia.io/ml-system-design/design-a-query-understanding-system","Intent classification, named entity recognition, query rewriting and expansion, spell correction, shared-encoder multi-head models, latency budgets","Do it right after the first three agents. It is the front door of a RAG pipeline: query rewriting and intent routing directly improve #1 and #2. Easy, about 45 min, and it reuses embeddings and vector search."],
+  ["n1","Design a harmful content detection system","https://codemia.io/ml-system-design/design-a-harmful-content-detection-system","Multi-label text classification, tiered model routing (regex to BERT to LLM fallback), label quality, adversarial robustness, fairness audits","This is guardrails in practice. Evaluation and guardrails appear in 5 of 10 postings and AI security in 4. The tiered cheap-model-then-LLM-fallback pattern is also a strong cost and latency talking point."],
+  ["n2","Design a similar listings system","https://codemia.io/ml-system-design/design-a-similar-listings-system","Embeddings, two-tower models, negative sampling, approximate nearest neighbour search, index updates, cold start","This is the retrieval foundation under RAG, taught from the embedding and ANN side. Easy, about 45 min, and it makes the vector-search part of #1 much deeper."],
+  ["n3","Design a sentiment analysis system","https://codemia.io/ml-system-design/design-a-sentiment-analysis-system","Text classification, aspect-based extraction, model ladder (fastText to BERT to distilled multilingual), LLM fallback, ONNX serving, drift detection, sliced evaluation","Good for observability and evaluation (drift, sliced F1) and for the LLM-fallback pattern. Useful but a classic NLP task, so it comes after the retrieval and guardrail designs."],
+  ["n4","Design a visual search system","https://codemia.io/ml-system-design/design-a-visual-search-system","Contrastive (CLIP-style) embeddings, ANN indexes (HNSW, IVF-PQ), sharding, retrieve-then-rerank, Recall@K and NDCG","Extends similar listings to images at scale and gives you the retrieve-then-rerank pipeline used in advanced RAG. Medium difficulty, about 70 min. Do it after the similar listings design, and only if your roles touch vision or multimodal work."],
+  ["n5","Design a fraud detection system","https://codemia.io/ml-system-design/design-a-fraud-detection-system","Imbalanced classification, gradient-boosted trees, calibration, cost-sensitive thresholds, graph features, low-latency serving, rollback","Strong ML fundamentals (imbalance, calibration, delayed labels), but it is classical ML and fintech, which none of your postings mention. Do it only if time allows."],
+  ["n6","Design a video recommendation system","https://codemia.io/ml-system-design/design-a-video-recommendation-system","Multi-stage funnel (candidate generation, ranking, re-ranking), embeddings, implicit feedback, cold start, diversity, serving optimisation","Recommender systems are not in your postings. The candidate-generation and re-ranking funnel is worth knowing, but most of it is covered by the similar listings and visual search designs. Low priority."],
+  ["n7","Design a news feed ranking system","https://codemia.io/ml-system-design/design-a-news-feed-ranking-system","Multi-task ranking (DLRM, MMoE), position-bias correction, diversity re-ranking, continuous training, A/B testing","The hardest design here (hard, about 75 min) and the furthest from your postings: a large-scale recommender-systems topic. Do it last, or skip it."]
+].map(([id,title,url,skills,desc])=>({id,title,url,skills,desc,done:false}));
+
+// Priority order (ids). Drag rows in the page to change it; your own order is saved.
+const PROJECT_ORDER = ["p0","p1","p2","n0","n1","n2","p3","n3","n4","n5","p4","n6","n7"];
+const PRIORITY = { p0:"High", p1:"High", p2:"High", n0:"High", n1:"High", n2:"High",
+                   p3:"Medium", n3:"Medium", n4:"Medium", n5:"Low", p4:"Low", n6:"Low", n7:"Low" };
+const DEFAULT_PROJECTS = PROJECT_ORDER.map(id => [...BASE_PROJECTS, ...NEW_PROJECTS].find(p => p.id === id));
+
+const KEY = "ai-skills-tracker-v1";
+let state = load();
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.skills && s.projects) {
+      // Migration: add any new default projects missing from saved data, keeping saved order/progress
+      DEFAULT_PROJECTS.forEach((d, i) => {
+        if (!s.projects.some(p => p.id === d.id)) s.projects.splice(Math.min(i, s.projects.length), 0, structuredClone(d));
+      });
+      return s;
+    }
+  } catch(e) {}
+  return { skills: structuredClone(DEFAULT_SKILLS), projects: structuredClone(DEFAULT_PROJECTS) };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => e.append(k));
+  return e;
+}
+
+function render() {
+  const sb = document.querySelector("#skills tbody"); sb.replaceChildren();
+  state.skills.forEach((s, i) => {
+    const score = el("input", { type:"number", min:1, max:10, step:1, value:s.score, placeholder:"–", ariaLabel:"Score for " + s.name });
+    score.addEventListener("input", () => {
+      let v = score.value === "" ? "" : Math.min(10, Math.max(1, Math.round(+score.value)));
+      s.score = v; save(); stats();
+    });
+    score.addEventListener("change", () => { score.value = s.score; });
+    const tr = el("tr", {}, el("td", { className:"handle", textContent:"⋮⋮", title:"Drag to reorder" }),
+      el("td", { className:"num", textContent:i + 1 }), el("td", { textContent:s.name }),
+      el("td", { className:"center", textContent:s.postings }), el("td", { className:"center" }, score));
+    tr.dataset.id = s.id; sb.append(tr);
+  });
+
+  const pb = document.querySelector("#projects tbody"); pb.replaceChildren();
+  state.projects.forEach((p, i) => {
+    const cb = el("input", { type:"checkbox", checked:p.done, ariaLabel:"Done: " + p.title });
+    const tr = el("tr", { className:p.done ? "done" : "" },
+      el("td", { className:"handle", textContent:"⋮⋮", title:"Drag to reorder" }),
+      el("td", { className:"num", textContent:i + 1 }),
+      el("td", { className:"title" }, el("a", { href:p.url, target:"_blank", rel:"noopener", textContent:p.title }),
+        el("div", {}, el("span", { className:"prio " + (PRIORITY[p.id] || "Medium"), textContent:(PRIORITY[p.id] || "Medium") + " priority" }))),
+      el("td", { className:"tags", textContent:p.skills }),
+      el("td", { className:"desc", textContent:p.desc }),
+      el("td", { className:"center" }, cb));
+    cb.addEventListener("change", () => { p.done = cb.checked; tr.classList.toggle("done", p.done); save(); stats(); });
+    tr.dataset.id = p.id; pb.append(tr);
+  });
+  stats();
+}
+
+function stats() {
+  const rated = state.skills.filter(s => s.score !== "");
+  const avg = rated.length ? (rated.reduce((a, s) => a + s.score, 0) / rated.length).toFixed(1) : "–";
+  document.getElementById("skillStat").textContent = `${rated.length}/${state.skills.length} rated · average ${avg}`;
+  const d = state.projects.filter(p => p.done).length, n = state.projects.length;
+  document.getElementById("projStat").textContent = `${d}/${n} projects done`;
+  document.getElementById("projBar").style.width = (n ? d / n * 100 : 0) + "%";
+}
+
+// Drag and drop (rows reorder within their own table)
+function enableDrag(tableId, listKey) {
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  let dragId = null;
+  const clear = () => tbody.querySelectorAll("tr").forEach(r => r.classList.remove("over-top", "over-bottom", "dragging"));
+
+  tbody.addEventListener("mousedown", e => {
+    const tr = e.target.closest("tr");
+    if (tr) tr.draggable = !!e.target.closest(".handle");
+  });
+  tbody.addEventListener("dragstart", e => {
+    const tr = e.target.closest("tr"); if (!tr) return;
+    dragId = tr.dataset.id; tr.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId);
+  });
+  tbody.addEventListener("dragover", e => {
+    if (!dragId) return;
+    e.preventDefault();
+    const tr = e.target.closest("tr"); if (!tr) return;
+    tbody.querySelectorAll("tr").forEach(r => r.classList.remove("over-top", "over-bottom"));
+    const after = e.clientY > tr.getBoundingClientRect().top + tr.offsetHeight / 2;
+    tr.classList.add(after ? "over-bottom" : "over-top");
+  });
+  tbody.addEventListener("drop", e => {
+    if (!dragId) return;
+    e.preventDefault();
+    const tr = e.target.closest("tr"); if (!tr) { clear(); return; }
+    const list = state[listKey];
+    const from = list.findIndex(x => x.id === dragId);
+    let to = list.findIndex(x => x.id === tr.dataset.id);
+    const after = e.clientY > tr.getBoundingClientRect().top + tr.offsetHeight / 2;
+    const [item] = list.splice(from, 1);
+    to = list.findIndex(x => x.id === tr.dataset.id) + (after ? 1 : 0);
+    list.splice(to, 0, item);
+    dragId = null; save(); render();
+  });
+  tbody.addEventListener("dragend", () => { dragId = null; clear(); tbody.querySelectorAll("tr").forEach(r => r.draggable = false); });
+}
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Reset order, scores and checkboxes to the defaults?")) return;
+  localStorage.removeItem(KEY); state = load(); render();
+});
+
+enableDrag("skills", "skills");
+enableDrag("projects", "projects");
+render();
+</script>
+</body>
+</html>
