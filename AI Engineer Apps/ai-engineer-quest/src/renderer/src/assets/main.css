@@ -20,6 +20,8 @@
   --color-done: #4f7a2e;
   --color-done-soft: #eef3e2;
   --color-missed: #e7dcc4;
+  --color-rest: #8fb3c9;
+  --color-danger: #8a3a16;
   --font-pixel: 'Silkscreen', monospace;
   --font-body: 'Pixelify Sans', system-ui, sans-serif;
 }

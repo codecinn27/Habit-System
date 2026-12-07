@@ -3,7 +3,7 @@ import type {} from '../../src/preload/index.d'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import type { Habit, QuestData, XpEvent } from '../../src/shared/schema'
 import type { LoadResult } from '../../src/shared/ipc'
-import { emptyData } from '../../src/shared/rules'
+import { emptyData, habitStreak } from '../../src/shared/rules'
 
 // window.quest is the boundary to main: faked here. Rules and the store run for real.
 type Store = typeof import('../../src/renderer/src/store/quest').useQuest
@@ -130,7 +130,7 @@ describe('day engine (AC-7, AC-10)', () => {
   it('ignores actions while the review is open, so nothing lands on the wrong day', async () => {
     await boot(ok(data('2026-12-04', [habit('h1', 'Code', 30)])))
     const before = useQuest.getState().data
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     useQuest.getState().addHabit({ name: 'Read', xp: 10 })
     expect(useQuest.getState().data).toBe(before)
   })
@@ -185,9 +185,9 @@ describe('day engine (AC-7, AC-10)', () => {
   it('an action right after 04:00 runs the rollover first instead of ticking yesterday', async () => {
     vi.setSystemTime(new Date(2026, 11, 8, 3, 59, 0))
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Walk', 10)])))
-    useQuest.getState().tickHabit('h1') // counts for Dec 7
+    useQuest.getState().toggleHabitToday('h1') // counts for Dec 7
     vi.setSystemTime(new Date(2026, 11, 8, 4, 0, 5))
-    useQuest.getState().tickHabit('h2')
+    useQuest.getState().toggleHabitToday('h2')
     const h = useQuest.getState().data!.habits
     expect(h[0].doneDays).toEqual(['2026-12-07'])
     expect(h[1].doneDays).toEqual([])
@@ -215,14 +215,14 @@ describe('day engine (AC-7, AC-10)', () => {
 describe('XP feedback (AC-8, AC-9)', () => {
   it('a tick shows a toast with the amount and habit, and starts a hop', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)])))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     expect(toasts()).toEqual(['+30 XP · Code'])
     expect(useQuest.getState().xpPulse).toBe(1)
   })
 
   it('crossing into a new level shows LEVEL UP for 3 seconds plus a toast', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)], 90)))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     expect(useQuest.getState().levelUp).toBe(2)
     expect(toasts()).toContain('LEVEL UP! You are now level 2')
     await vi.advanceTimersByTimeAsync(2999)
@@ -233,33 +233,33 @@ describe('XP feedback (AC-8, AC-9)', () => {
 
   it('an untick shows the XP taken back, with no hop', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)])))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     await vi.advanceTimersByTimeAsync(4000)
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     expect(toasts()).toEqual(['−30 XP · Code'])
     expect(useQuest.getState().xpPulse).toBe(1)
   })
 
   it('a rest day that removes the perfect day bonus says so', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30)])))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     await vi.advanceTimersByTimeAsync(4000)
-    useQuest.getState().restToday()
+    useQuest.getState().setRestDayToday(true)
     expect(toasts()).toEqual(['−50 XP · Perfect day'])
   })
 
   it('a level drop from an undo shows a plain toast, no celebration', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)], 90)))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     await vi.advanceTimersByTimeAsync(3000)
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     expect(toasts()).toContain('Level adjusted to 1')
     expect(useQuest.getState().levelUp).toBeNull()
   })
 
   it('toasts disappear after 4 seconds', async () => {
     await boot(ok(data('2026-12-06', [habit('h1', 'Code', 30), habit('h2', 'Read', 10)])))
-    useQuest.getState().tickHabit('h1')
+    useQuest.getState().toggleHabitToday('h1')
     await vi.advanceTimersByTimeAsync(4000)
     expect(toasts()).toEqual([])
   })
@@ -268,7 +268,7 @@ describe('XP feedback (AC-8, AC-9)', () => {
     const d = data('2026-12-06')
     d.restDays = ['2026-12-01', '2026-12-02']
     await boot(ok(d))
-    useQuest.getState().restToday()
+    useQuest.getState().setRestDayToday(true)
     expect(toasts()).toEqual(['No rest days left this month'])
     expect(useQuest.getState().data!.restDays).toEqual(['2026-12-01', '2026-12-02'])
   })
@@ -356,5 +356,132 @@ describe('saving (AC-3, AC-19, AC-21)', () => {
     expect(toasts()).toEqual([
       'Your file changed outside the app. A copy was kept as quest-data.external-20261207-120000.json'
     ])
+  })
+})
+
+describe('habit actions (0001.3)', () => {
+  const state = (): ReturnType<Store['getState']> => useQuest.getState()
+  const habits = (): Habit[] => state().data!.habits
+  const total = (): number => state().data!.xpEvents.reduce((sum, e) => sum + e.amount, 0)
+  const open = (...h: Habit[]): Promise<void> => boot(ok(data('2026-12-06', h)))
+  const nextDay = (): void => {
+    vi.setSystemTime(new Date(2026, 11, 8, 12, 0, 0))
+    state().rollover()
+  }
+
+  it('adds a trimmed habit at the bottom, starting tomorrow with no skill (AC-2)', async () => {
+    await open(habit('h1', 'Code', 30))
+    expect(state().addHabit({ name: '  Read  ', xp: 15 })).toBeNull()
+    expect(habits().at(-1)).toMatchObject({
+      name: 'Read',
+      xp: 15,
+      skillId: null,
+      createdDay: '2026-12-07',
+      startDay: '2026-12-08'
+    })
+  })
+
+  it.each([
+    ['', 'Give the habit a name.'],
+    ['x'.repeat(61), 'Keep the name to 60 characters or fewer.'],
+    ['CODE', 'You already have a habit with that name.']
+  ])('refuses the name %j with a reason and saves nothing (AC-2)', async (name, reason) => {
+    await open(habit('h1', 'Code', 30))
+    expect(state().addHabit({ name, xp: 15 })).toBe(reason)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(habits()).toHaveLength(1)
+    expect(quest.saveData).not.toHaveBeenCalled()
+  })
+
+  it('ticks a new habit for XP today, then counts it from tomorrow (AC-2, AC-3, AC-4)', async () => {
+    await open()
+    state().addHabit({ name: 'Read', xp: 15, skillId: 'sk' })
+    const id = habits()[0].id
+    state().toggleHabitToday(id)
+    expect(state().data!.xpEvents).toMatchObject([{ amount: 15, skillId: 'sk', kind: 'habit' }])
+    nextDay()
+    state().toggleHabitToday(id)
+    expect(habitStreak(habits()[0], [], state().today)).toBe(1)
+  })
+
+  it('gives the perfect day bonus once and takes it back on untick (AC-7)', async () => {
+    await open(habit('h1', 'Code', 30), habit('h2', 'Read', 10))
+    state().toggleHabitToday('h1')
+    state().toggleHabitToday('h2')
+    expect(total()).toBe(90)
+    expect(toasts()).toContain('Perfect day! +50 XP')
+    state().toggleHabitToday('h2')
+    expect(total()).toBe(30)
+    expect(toasts()).toContain('−50 XP · Perfect day')
+  })
+
+  it('edits from today on and keeps XP already earned (AC-5)', async () => {
+    await open(habit('h1', 'Code', 30), habit('h2', 'Read', 10))
+    state().toggleHabitToday('h1')
+    expect(state().editHabit('h1', { name: 'Ship', xp: 10, skillId: 'sk' })).toBeNull()
+    expect(habits()[0]).toMatchObject({ name: 'Ship', xp: 10, skillId: 'sk' })
+    expect(state().data!.xpEvents).toMatchObject([{ amount: 30, skillId: null, note: 'Code' }])
+    state().toggleHabitToday('h1')
+    expect(total()).toBe(0)
+    state().toggleHabitToday('h1')
+    expect(state().data!.xpEvents).toMatchObject([{ amount: 10, skillId: 'sk', note: 'Ship' }])
+  })
+
+  it('keeps the skill when an edit leaves it out, and clears it on None (AC-5)', async () => {
+    await open({ ...habit('h1', 'Code', 30), skillId: 'sk' })
+    state().editHabit('h1', { name: 'Code', xp: 20 })
+    expect(habits()[0].skillId).toBe('sk')
+    state().editHabit('h1', { name: 'Code', xp: 20, skillId: null })
+    expect(habits()[0].skillId).toBeNull()
+  })
+
+  it('refuses an edit that takes another habit name (AC-5)', async () => {
+    await open(habit('h1', 'Code', 30), habit('h2', 'Read', 10))
+    expect(state().editHabit('h1', { name: 'read', xp: 30 })).toBe(
+      'You already have a habit with that name.'
+    )
+    expect(habits()[0].name).toBe('Code')
+  })
+
+  it('refuses to edit a habit that does not exist (AC-5)', async () => {
+    await open()
+    expect(state().editHabit('nope', { name: 'X', xp: 10 })).toBe('That habit was removed.')
+  })
+
+  it('keeps a deleted habit due today and drops it tomorrow (AC-6)', async () => {
+    await open(habit('h1', 'Code', 30, ['2026-12-06']), habit('h2', 'Read', 10, ['2026-12-06']))
+    state().toggleHabitToday('h2')
+    state().deleteHabit('h1')
+    expect(habits()[0].deletedDay).toBe('2026-12-08')
+    expect(total()).toBe(10) // no perfect day: the deleted habit still counts today
+    expect(habits()[0].doneDays).toEqual(['2026-12-06'])
+  })
+
+  it('gives no penalty and no review on a rest day, and pauses the streak (AC-8)', async () => {
+    await open(habit('h1', 'Code', 30, ['2026-12-06']))
+    state().setRestDayToday(true)
+    nextDay()
+    expect(state().reviewOpen).toBe(false)
+    expect(state().data!.xpEvents).toEqual([])
+    expect(habitStreak(habits()[0], state().data!.restDays, state().today)).toBe(1)
+  })
+
+  it('restores the perfect day bonus when a rest day is undone (AC-7, AC-8)', async () => {
+    await open(habit('h1', 'Code', 30))
+    state().toggleHabitToday('h1')
+    state().setRestDayToday(true)
+    expect(total()).toBe(30)
+    state().setRestDayToday(false)
+    expect(total()).toBe(80)
+    expect(state().data!.restDays).toEqual([])
+  })
+
+  it('tells the add and edit forms to finish the day review first', async () => {
+    await boot(ok(data('2026-12-04', [habit('h1', 'Code', 30)])))
+    const reason = 'Finish the day review first.'
+    expect(state().addHabit({ name: 'Read', xp: 10 })).toBe(reason)
+    expect(state().editHabit('h1', { name: 'Ship', xp: 10 })).toBe(reason)
+    state().deleteHabit('h1')
+    expect(habits()[0].deletedDay).toBeNull()
   })
 })

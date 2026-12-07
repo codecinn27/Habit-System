@@ -14,7 +14,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|-------|--------|
 | 1 | App shell and data | Foundation | done |
 | 2 | Coding standards and AGENTS.md | Foundation | done |
-| 3 | Habits | Slice 1 | in-progress |
+| 3 | Habits | Slice 1 | done |
 | 4 | Camp | Slice 2 | in-progress |
 | 5 | Quest board | Slice 3 | in-progress |
 | 6 | Records and resume | Slice 4 | in-progress |
@@ -43,17 +43,17 @@ Capture the real stack, the Electron security checklist and the installed agent 
 
 ## Slice 1: Habits
 
-### 3. Habits · in-progress
+### 3. Habits · done
 Habit dashboard with add, edit and delete, the 5 week grid, streaks, rest days and the perfect day bonus.
 **Done when:** you can manage habits, tick today's for XP, take a rest day, and the stats and grid match the game rules.
 - [x] Design it (spec): `/architect habits`
-- [ ] Build it: `/develop habits`
-   - [ ] Habit actions and the perfect day check (AC-2, AC-4 to AC-7)
-   - [ ] Streak, rate and grid selectors with tests (AC-1, AC-3)
-   - [ ] Habits screen, rest day button, edit and delete (AC-1 to AC-3, AC-5, AC-6, AC-8 to AC-10)
-- [ ] Verify it: `/check verify habits`
-- [ ] Test it: `/test habits`
-Spec [0001.3](../specs/0001-ai-engineer-quest-architecture/0003-habits.md) · code in `src/renderer/src/screens/Habits.tsx`, `src/shared/rules/grids.ts`
+- [x] Build it: `/develop habits`
+   - [x] Habit actions and the perfect day check (AC-2, AC-4 to AC-7)
+   - [x] Streak, rate and grid selectors with tests (AC-1, AC-3)
+   - [x] Habits screen, rest day button, edit and delete (AC-1 to AC-3, AC-5, AC-6, AC-8 to AC-11)
+- [x] Verify it: `/check verify habits`
+- [x] Test it: `/test habits`
+Spec [0001.3](../specs/0001-ai-engineer-quest-architecture/0003-habits.md) · code in `src/renderer/src/screens/Habits.tsx`, `src/renderer/src/screens/HabitsToday.tsx`, `src/shared/rules/grids.ts`, `src/shared/rules/stats.ts`
 
 ## Slice 2: Camp
 

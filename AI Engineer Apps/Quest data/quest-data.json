@@ -51,7 +51,7 @@
       "createdAt": "2026-12-07T13:11:37.898Z"
     },
     {
-      "id": "d2160805-472a-4fbd-8762-3a4688231a30",
+      "id": "87c66822-c6e2-420a-bf9f-69741d7d5116",
       "day": "2026-12-07",
       "amount": 20,
       "kind": "habit",
@@ -59,7 +59,7 @@
       "refType": "habit",
       "refId": "da39ceee-85c5-4a70-a97a-c9f2794b51f6",
       "note": "10 anki cards",
-      "createdAt": "2026-12-07T13:32:04.510Z"
+      "createdAt": "2026-12-07T16:43:59.704Z"
     }
   ],
   "monthFiles": {},

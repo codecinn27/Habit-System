@@ -60,6 +60,26 @@ export function addHabit(
   return { ...data, habits: [...data.habits, habit] }
 }
 
+/** Change a habit's name, XP or skill. XP already earned keeps its old amount. */
+export function editHabit(
+  data: QuestData,
+  habitId: string,
+  input: { name: string; xp: Habit['xp']; skillId: string | null }
+): QuestData {
+  const next = { name: input.name.trim(), xp: input.xp, skillId: input.skillId }
+  return { ...data, habits: data.habits.map((h) => (h.id === habitId ? { ...h, ...next } : h)) }
+}
+
+/** Soft delete from tomorrow, so today still counts and past days never change. */
+export function deleteHabit(data: QuestData, today: string, habitId: string): QuestData {
+  return {
+    ...data,
+    habits: data.habits.map((h) =>
+      h.id === habitId && h.deletedDay === null ? { ...h, deletedDay: addDays(today, 1) } : h
+    )
+  }
+}
+
 export interface Change {
   data: QuestData
   /** XP events added (positive or negative) by this change, for toasts. */
@@ -95,6 +115,13 @@ function syncPerfectDay(
     return { ...data, xpEvents: data.xpEvents.filter((e) => e.id !== existing.id) }
   }
   return data
+}
+
+/** The perfect day check that follows every change to today. */
+export function checkPerfectDay(data: QuestData, today: string, ctx: Ctx): Change {
+  const added: XpEvent[] = []
+  const removed: XpEvent[] = []
+  return { data: syncPerfectDay(data, today, ctx, added, removed), added, removed }
 }
 
 /** Tick or untick a habit for today. Untick deletes the matching XP event. */

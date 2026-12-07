@@ -8,6 +8,8 @@ import { ChooseFolder } from './components/ChooseFolder'
 import { Settings } from './components/Settings'
 import { Camp, Soon } from './screens/Placeholders'
 import { Habits } from './screens/Habits'
+import { EditHabit } from './components/EditHabit'
+import { listedHabits } from '@shared/rules'
 
 function Screen(): ReactNode {
   const screen = useQuest((s) => s.screen)
@@ -30,6 +32,11 @@ export default function App(): ReactNode {
   const reviewOpen = useQuest((s) => s.reviewOpen)
   const settingsOpen = useQuest((s) => s.settingsOpen)
   const summaryOpen = useQuest((s) => s.reviewSummary !== null)
+  // only while the habit is still listed, so a day change can never leave the page locked
+  const editing = useQuest(
+    (s) =>
+      listedHabits(s.data?.habits ?? [], s.today).find((h) => h.id === s.editingHabitId) ?? null
+  )
   // A dialog only covers the page visually; `inert` also takes what is behind it out of reach
   // of the keyboard. The Day review (and its summary) outranks Settings (AC-10).
   const reviewBlocks = reviewOpen || summaryOpen
@@ -56,7 +63,7 @@ export default function App(): ReactNode {
   return (
     <div className="flex h-full flex-col">
       <SaveWarning />
-      <div className="flex min-h-0 flex-1" inert={reviewBlocks || settingsOpen}>
+      <div className="flex min-h-0 flex-1" inert={reviewBlocks || settingsOpen || editing !== null}>
         <Sidebar />
         <Screen />
       </div>
@@ -66,6 +73,11 @@ export default function App(): ReactNode {
       {settingsOpen && (
         <div inert={reviewBlocks}>
           <Settings />
+        </div>
+      )}
+      {editing && (
+        <div inert={reviewBlocks}>
+          <EditHabit habit={editing} />
         </div>
       )}
       {reviewOpen && <DayReview />}

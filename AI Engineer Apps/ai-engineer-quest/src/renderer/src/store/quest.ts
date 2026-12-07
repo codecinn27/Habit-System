@@ -1,8 +1,13 @@
 import { create } from 'zustand'
-import type { QuestData } from '@shared/schema'
+import type { Habit, QuestData } from '@shared/schema'
 import {
   addHabit as addHabitRule,
   applyReview,
+  checkPerfectDay,
+  deleteHabit as deleteHabitRule,
+  editHabit as editHabitRule,
+  habitNameError,
+  listedHabits,
   overallStreak,
   progressFor,
   restChoicesValid,
@@ -47,14 +52,19 @@ interface QuestState {
   reviewOpen: boolean
   reviewSummary: ReviewSummary | null
   settingsOpen: boolean
+  editingHabitId: string | null
   screen: Screen
 
   boot: () => Promise<void>
   loadFolder: () => Promise<void>
   rollover: () => void
-  addHabit: (input: { name: string; xp: 10 | 15 | 20 | 30 }) => void
-  tickHabit: (id: string) => void
-  restToday: () => void
+  /** Returns why the habit was not saved, or null when it was. */
+  addHabit: (input: HabitInput) => string | null
+  editHabit: (id: string, input: HabitInput) => string | null
+  deleteHabit: (id: string) => void
+  toggleHabitToday: (id: string) => void
+  setRestDayToday: (on: boolean) => void
+  setEditingHabit: (id: string | null) => void
   applyReviewChoices: (c: ReviewChoices) => void
   dismissReviewSummary: () => void
   setScreen: (s: Screen) => void
@@ -66,6 +76,14 @@ interface QuestState {
 }
 
 export type Screen = 'camp' | 'habits' | 'quests' | 'records' | 'log'
+
+export interface HabitInput {
+  name: string
+  xp: Habit['xp']
+  skillId?: string | null
+}
+
+const REVIEW_FIRST = 'Finish the day review first.'
 
 const ctx: Ctx = { id: newId, stamp }
 let toastSeq = 0
@@ -149,11 +167,15 @@ export const useQuest = create<QuestState>((set, get) => {
       const gained = change.added.filter((e) => e.amount > 0)
       // every XP change is reported (AC-9): a removed event takes its amount back
       const deltas = [
-        ...change.added.map((e) => ({ amount: e.amount, note: e.note })),
-        ...change.removed.map((e) => ({ amount: -e.amount, note: e.note }))
+        ...change.added.map((e) => ({ amount: e.amount, note: e.note, kind: e.kind })),
+        ...change.removed.map((e) => ({ amount: -e.amount, note: e.note, kind: e.kind }))
       ]
       for (const d of deltas)
-        toast(`${d.amount < 0 ? '−' : '+'}${Math.abs(d.amount)} XP · ${d.note}`)
+        toast(
+          d.kind === 'perfect_day' && d.amount > 0
+            ? `Perfect day! +${d.amount} XP`
+            : `${d.amount < 0 ? '−' : '+'}${Math.abs(d.amount)} XP · ${d.note}`
+        )
       if (gained.length > 0) set((s) => ({ xpPulse: s.xpPulse + 1 }))
       if (after > before && gained.length > 0) {
         set({ levelUp: after })
@@ -186,6 +208,7 @@ export const useQuest = create<QuestState>((set, get) => {
     reviewOpen: false,
     reviewSummary: null,
     settingsOpen: false,
+    editingHabitId: null,
     screen: 'camp',
 
     toast,
@@ -227,18 +250,49 @@ export const useQuest = create<QuestState>((set, get) => {
     },
 
     addHabit(input) {
-      act((data, today) => commit(addHabitRule(data, today, { ...input, skillId: null }, ctx)))
+      let error: string | null = REVIEW_FIRST
+      act((data, today) => {
+        error = habitNameError(data.habits, today, input.name)
+        if (error) return
+        const added = addHabitRule(data, today, { ...input, skillId: input.skillId ?? null }, ctx)
+        const r = checkPerfectDay(added, today, ctx)
+        commit(r.data, r)
+      })
+      return error
     },
 
-    tickHabit(id) {
+    editHabit(id, input) {
+      let error: string | null = REVIEW_FIRST
+      act((data, today) => {
+        const habit = listedHabits(data.habits, today).find((h) => h.id === id)
+        error = habit
+          ? habitNameError(data.habits, today, input.name, id)
+          : 'That habit was removed.'
+        if (!habit || error) return
+        const skillId = input.skillId === undefined ? habit.skillId : input.skillId
+        const r = checkPerfectDay(editHabitRule(data, id, { ...input, skillId }), today, ctx)
+        commit(r.data, r)
+      })
+      return error
+    },
+
+    deleteHabit(id) {
+      act((data, today) => {
+        const r = checkPerfectDay(deleteHabitRule(data, today, id), today, ctx)
+        commit(r.data, r)
+      })
+    },
+
+    toggleHabitToday(id) {
       act((data, today) => {
         const r = toggleHabit(data, today, id, ctx)
         commit(r.data, r)
       })
     },
 
-    restToday() {
+    setRestDayToday(on) {
       act((data, today) => {
+        if (data.restDays.includes(today) === on) return
         const r = toggleRestDay(data, today, ctx)
         if (!r) return toast('No rest days left this month')
         commit(r.data, r)
@@ -264,6 +318,7 @@ export const useQuest = create<QuestState>((set, get) => {
     dismissReviewSummary: () => set({ reviewSummary: null }),
     setScreen: (screen) => set({ screen }),
     setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+    setEditingHabit: (editingHabitId) => set({ editingHabitId }),
 
     setResetHour(h) {
       const data = get().data

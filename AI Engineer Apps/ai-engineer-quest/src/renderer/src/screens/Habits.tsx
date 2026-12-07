@@ -4,11 +4,10 @@ import {
   cellState,
   dayLabel,
   monthDays,
-  monthOf,
+  hourLabel,
+  listedHabits,
   parseDay,
   rateFor,
-  requiredOn,
-  restDaysLeft,
   weekDays,
   weekdayIndex,
   yearDays,
@@ -16,12 +15,12 @@ import {
   type Rate
 } from '@shared/rules'
 import { useQuest } from '../store/quest'
-import { Button } from '../components/ui'
+import { HabitsToday } from './HabitsToday'
 
 const VIEWS = ['Today', 'Week', 'Month', 'Year'] as const
 type View = (typeof VIEWS)[number]
+type GridViewName = Exclude<View, 'Today'>
 
-const XPS = [10, 15, 20, 30] as const
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const REST = '#8fb3c9'
@@ -72,7 +71,7 @@ function squareStyle(state: CellState, tone: Tone, isToday: boolean): CSSPropert
 }
 
 function TickButton({ row, today }: { row: Row; today: string }): ReactNode {
-  const tick = useQuest((s) => s.tickHabit)
+  const tick = useQuest((s) => s.toggleHabitToday)
   const done = row.habit.doneDays.includes(today)
   return (
     <button
@@ -109,57 +108,6 @@ function Badge({ tone }: { tone: Tone }): ReactNode {
       >
         <path d="M3 12h4l3 8 4-16 3 8h4" />
       </svg>
-    </div>
-  )
-}
-
-function TodayView({ data, today, rows }: ViewProps): ReactNode {
-  const required = requiredOn(data.habits, today)
-  const ids = new Set(required.map((h) => h.id))
-  const done = required.filter((h) => h.doneDays.includes(today)).length
-  const isRest = data.restDays.includes(today)
-  const percent = required.length === 0 ? null : Math.round((100 * done) / required.length)
-
-  return (
-    <div className="flex max-w-3xl flex-col gap-3">
-      <div className="border-2 border-line bg-card p-5">
-        <div className="flex items-end justify-between gap-4 font-pixel">
-          <span>
-            {isRest
-              ? 'Rest day'
-              : percent === null
-                ? 'New habits count from tomorrow'
-                : `${done} / ${required.length} done`}
-          </span>
-          {!isRest && percent !== null && <span className="text-3xl">{percent}%</span>}
-        </div>
-        {!isRest && percent !== null && (
-          <div className="mt-3 h-4 border-2 border-ink bg-card" aria-hidden="true">
-            <div className="h-full bg-done" style={{ width: `${percent}%` }} />
-          </div>
-        )}
-      </div>
-      <ul className="flex flex-col gap-3">
-        {rows.map((row) => {
-          const ticked = row.habit.doneDays.includes(today)
-          return (
-            <li
-              key={row.habit.id}
-              className="flex items-center gap-4 border-2 border-line bg-card px-5 py-4"
-            >
-              <TickButton row={row} today={today} />
-              <div className="min-w-0 flex-1">
-                <p className="text-xl break-words">{row.habit.name}</p>
-                <p className="text-muted">
-                  {ticked ? 'Done today' : 'Not done yet'}
-                  {!ids.has(row.habit.id) && ' · starts tomorrow'}
-                </p>
-              </div>
-              <span className="font-pixel text-xs text-muted">{row.habit.xp} XP</span>
-            </li>
-          )
-        })}
-      </ul>
     </div>
   )
 }
@@ -392,81 +340,52 @@ function YearView({ data, today, rows }: ViewProps): ReactNode {
   )
 }
 
-const SCREENS: Record<View, (p: ViewProps) => ReactNode> = {
-  Today: TodayView,
+const SCREENS: Record<GridViewName, (p: ViewProps) => ReactNode> = {
   Week: WeekView,
   Month: MonthView,
   Year: YearView
 }
 
-const CAPTIONS: Record<View, string> = {
-  Today: 'Percentage: required habits done today.',
+const CAPTIONS: Record<GridViewName, string> = {
   Week: 'Percentage: ticks out of required days so far this week.',
   Month: 'Percentage: ticks out of required days so far this month.',
   Year: 'Percentage: ticks out of required days so far this year.'
 }
 
-function AddHabit(): ReactNode {
-  const addHabit = useQuest((s) => s.addHabit)
-  const [name, setName] = useState('')
-  const [xp, setXp] = useState<(typeof XPS)[number]>(20)
+function GridTab({ view, ...props }: ViewProps & { view: GridViewName }): ReactNode {
+  if (props.rows.length === 0)
+    return <p className="text-muted">No habits yet. Add your first one on the Today tab.</p>
+  const Current = SCREENS[view]
   return (
-    <form
-      className="flex flex-wrap items-end gap-3"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (!name.trim()) return
-        addHabit({ name, xp })
-        setName('')
-      }}
-    >
-      <label className="flex flex-col gap-1 text-sm">
-        New habit
-        <input
-          value={name}
-          maxLength={80}
-          onChange={(e) => setName(e.target.value)}
-          className="h-10 w-72 border-2 border-line bg-card px-3"
-          placeholder="Code for 30 minutes"
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        XP
-        <select
-          value={xp}
-          onChange={(e) => setXp(Number(e.target.value) as (typeof XPS)[number])}
-          className="h-10 border-2 border-line bg-card px-2"
-        >
-          {XPS.map((x) => (
-            <option key={x} value={x}>
-              {x} XP
-            </option>
-          ))}
-        </select>
-      </label>
-      <Button variant="primary" type="submit">
-        Add habit
-      </Button>
-    </form>
+    <>
+      <Current {...props} />
+      <p className="text-sm text-muted">
+        {CAPTIONS[view]} Solid: done. Light: not done. Dashed: not counted.{' '}
+        <span className="inline-block size-3 bg-rest" /> Rest day.
+      </p>
+    </>
   )
 }
 
 export function Habits(): ReactNode {
   const data = useQuest((s) => s.data)!
   const today = useQuest((s) => s.today)
-  const restToday = useQuest((s) => s.restToday)
   const [view, setView] = useState<View>('Today')
 
-  const rows: Row[] = data.habits
-    .filter((h) => h.deletedDay === null || today < h.deletedDay)
-    .map((habit, i) => ({ habit, ...TONES[i % TONES.length] }))
-  const isRest = data.restDays.includes(today)
-  const Current = SCREENS[view]
+  const rows: Row[] = listedHabits(data.habits, today).map((habit, i) => ({
+    habit,
+    ...TONES[i % TONES.length]
+  }))
 
   return (
     <main className="flex flex-1 flex-col gap-5 overflow-auto p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-pixel text-2xl">Habits</h1>
+        <div>
+          <h1 className="font-pixel text-2xl">Habits</h1>
+          <p className="text-muted">
+            {dayLabel(today)} · a new day starts at {hourLabel(data.settings.dayResetHour)}
+          </p>
+        </div>
         <div className="flex gap-1.5" role="group" aria-label="Habit view">
           {VIEWS.map((v) => (
             <button
@@ -484,34 +403,10 @@ export function Habits(): ReactNode {
         </div>
       </div>
 
-      {view === 'Today' && <AddHabit />}
-
-      {rows.length === 0 ? (
-        <p className="text-muted">No habits yet. Add your first one on the Today tab.</p>
+      {view === 'Today' ? (
+        <HabitsToday />
       ) : (
-        <>
-          <Current data={data} today={today} rows={rows} />
-          <p className="text-sm text-muted">
-            {CAPTIONS[view]}
-            {view !== 'Today' && (
-              <>
-                {' '}
-                Solid: done. Light: not done. Dashed: not counted.{' '}
-                <span className="inline-block size-3" style={{ background: REST }} /> Rest day.
-              </>
-            )}
-          </p>
-        </>
-      )}
-
-      {view === 'Today' && (
-        <div>
-          <Button onClick={restToday}>
-            {isRest
-              ? 'Undo rest day'
-              : `Rest day (${restDaysLeft(data.restDays, monthOf(today))} left this month)`}
-          </Button>
-        </div>
+        <GridTab view={view} data={data} today={today} rows={rows} />
       )}
     </main>
   )
