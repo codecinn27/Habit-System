@@ -12,8 +12,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| 1 | App shell and data | Foundation | in-progress |
-| 2 | Coding standards and AGENTS.md | Foundation | planned |
+| 1 | App shell and data | Foundation | done |
+| 2 | Coding standards and AGENTS.md | Foundation | done |
 | 3 | Habits | Slice 1 | in-progress |
 | 4 | Camp | Slice 2 | in-progress |
 | 5 | Quest board | Slice 3 | in-progress |
@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## Foundations
 
-### 1. App shell and data · in-progress
+### 1. App shell and data · done
 The Electron window, the sidebar with your character and level, safe saving to the vault, backups, settings, and the 4am day engine with the Day review and penalties. Starts with the thin path through every layer.
 **Done when:** you can add a habit, tick it, see the XP in the sidebar, restart, and find it all saved; missed days settle through the Day review; the Windows installer works.
 - [x] Design it (spec): `/architect app shell and data`
@@ -32,14 +32,14 @@ The Electron window, the sidebar with your character and level, safe saving to t
    - [x] Safety: daily backups, recovery, save failure handling (AC-5, AC-6, AC-19)
    - [x] Settings, window size, first run folder, reduced motion (AC-1, AC-13, AC-14, AC-16)
    - [x] Windows installer (AC-17)
-- [ ] Verify it: `/check verify app shell and data`
+- [x] Verify it: `/check verify app shell and data`
 - [x] Test it: `/test app shell and data`
 Spec [0001.1](../specs/0001-ai-engineer-quest-architecture/0001-app-shell-and-data.md) · code in `AI Engineer Apps/ai-engineer-quest/`
 
-### 2. Coding standards and AGENTS.md · from spec 0001
+### 2. Coding standards and AGENTS.md · done · from spec 0001
 Capture the real stack, the Electron security checklist and the installed agent skills in root `AGENTS.md`, once the scaffold exists.
 **Done when:** root `AGENTS.md` reflects the scaffolded project and lists the 8 installed skills, with area skills in nested `AGENTS.md` files.
-- [ ] Capture conventions and skills: `/audit`
+- [x] Capture conventions and skills: `/audit`
 
 ## Slice 1: Habits
 
