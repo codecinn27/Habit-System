@@ -7,10 +7,14 @@ import {
   editRecord,
   emptyData,
   filterRecords,
+  progressFor,
+  recordDateLabel,
   recordError,
   recordStats,
+  skillsInRecords,
   skillXp,
   sortRecords,
+  toggleStar,
   totalXp,
   type Ctx,
   type QuestRecord,
@@ -197,5 +201,267 @@ describe('writers', () => {
     expect(prompt).toContain('1. Lead qualifier (Project, n8n automation, Dec 5, 2026)')
     expect(prompt).toContain('write a one page portfolio case study of my strongest project')
     expect(prompt).not.toContain('Hidden')
+  })
+})
+
+describe('record form limits (AC-4, AC-5)', () => {
+  it.each([
+    ['10', true],
+    ['500', true],
+    ['9', false],
+    ['501', false],
+    ['10.5', false],
+    ['', false]
+  ])('quest XP "%s" accepted: %s', (xp, accepted) => {
+    expect(recordError(draft({ xp }), 'quest') === null).toBe(accepted)
+  })
+
+  it('ignores the XP box on a manual record', () => {
+    expect(recordError(draft({ xp: '9999' }), 'manual')).toBeNull()
+  })
+
+  it('allows a 200 character title and refuses 201', () => {
+    expect(recordError(draft({ title: 'a'.repeat(200) }), 'manual')).toBeNull()
+    expect(recordError(draft({ title: 'a'.repeat(201) }), 'manual')).not.toBeNull()
+  })
+
+  it('knows which Februaries have a 29th', () => {
+    expect(recordError(draft({ month: '2028-02', day: '29' }), 'manual')).toBeNull()
+    expect(recordError(draft({ month: '2026-02', day: '29' }), 'manual')).not.toBeNull()
+  })
+
+  it.each(['0', '-1', '1.5', 'x'])('refuses day "%s"', (day) => {
+    expect(recordError(draft({ day }), 'manual')).not.toBeNull()
+  })
+
+  it.each([
+    ['http://example.com', true],
+    ['HTTPS://example.com/a?b=1', true],
+    ['', true],
+    ['javascript:alert(1)', false],
+    ['file:///c:/secrets', false],
+    ['example.com', false],
+    ['https://a b', false]
+  ])('link "%s" accepted: %s', (link, accepted) => {
+    expect(recordError(draft({ link }), 'manual') === null).toBe(accepted)
+  })
+
+  it('trims what was typed and keeps empty answers as null', () => {
+    const added = addRecord(
+      emptyData('2026-12-06'),
+      draft({ title: '  Bot  ', day: '5', built: '   ', link: ' https://x.io ' }),
+      ctx
+    ).records[0]
+    expect(added).toMatchObject({
+      title: 'Bot',
+      date: '2026-10-05',
+      datePrecision: 'day',
+      built: null,
+      link: 'https://x.io'
+    })
+  })
+})
+
+describe('editing and deleting (AC-5, AC-6)', () => {
+  it('keeps the sum of a record events equal to its XP through several edits', () => {
+    let data = withQuest()
+    for (const patch of [{ xp: '100' }, { skillId: 'rag', xp: '300' }, { xp: '10' }]) {
+      const current = data.records[0]
+      data = editRecord(data, TODAY, 'q-record', { ...draftFrom(current), ...patch }, ctx).data
+    }
+    expect(totalXp(data.xpEvents)).toBe(10)
+    expect(skillXp(data.xpEvents, 'rag')).toBe(10)
+    expect(skillXp(data.xpEvents, 'n8n')).toBe(0)
+    expect(totalXp(deleteRecord(data, TODAY, 'q-record', ctx).data.xpEvents)).toBe(0)
+  })
+
+  it('can lower your level', () => {
+    const r = editRecord(withQuest(), TODAY, 'q-record', { ...draftFrom(quest()), xp: '50' }, ctx)
+    expect(progressFor(withQuest().xpEvents).level).toBe(2)
+    expect(progressFor(r.data.xpEvents).level).toBe(1)
+  })
+
+  it('adds no correction when only the words change', () => {
+    const edit = { ...draftFrom(quest()), title: 'New name' }
+    const r = editRecord(withQuest(), TODAY, 'q-record', edit, ctx)
+    expect(r.added).toEqual([])
+    expect(r.data.records[0].title).toBe('New name')
+  })
+
+  it('never gives a manual record XP, and deleting it leaves the board alone', () => {
+    const data = addRecord(withQuest(), draft(), ctx)
+    const manual = data.records[1]
+    const edited = editRecord(
+      data,
+      TODAY,
+      manual.id,
+      { ...draftFrom(manual), xp: '400', skillId: 'n8n' },
+      ctx
+    )
+    expect(edited.data.records[1].xp).toBe(0)
+    expect(edited.added).toEqual([])
+    const gone = deleteRecord(edited.data, TODAY, manual.id, ctx)
+    expect(gone.added).toEqual([])
+    expect(gone.data.quests).toHaveLength(1)
+  })
+
+  it('changes nothing for a record that is not there', () => {
+    const data = withQuest()
+    expect(editRecord(data, TODAY, 'nope', draft(), ctx).data).toBe(data)
+    expect(deleteRecord(data, TODAY, 'nope', ctx).data).toBe(data)
+  })
+
+  it('does not change the data it was given', () => {
+    const data = withQuest()
+    const before = structuredClone(data)
+    editRecord(data, TODAY, 'q-record', { ...draftFrom(quest()), xp: '10' }, ctx)
+    deleteRecord(data, TODAY, 'q-record', ctx)
+    toggleStar(data, 'q-record', ctx)
+    expect(data).toEqual(before)
+  })
+
+  it('toggles the star on and off and stamps the change', () => {
+    const on = toggleStar(withQuest(), 'q-record', ctx)
+    expect(on.records[0].starred).toBe(true)
+    expect(on.records[0].updatedAt > quest().updatedAt).toBe(true)
+    expect(toggleStar(on, 'q-record', ctx).records[0].starred).toBe(false)
+  })
+})
+
+describe('searching and labels (AC-1, AC-2, AC-3)', () => {
+  const records = [
+    quest({ id: 't', title: 'Zebra', type: 'video', skillId: 'rag' }),
+    quest({ id: 'l', learned: 'Narwhal', type: 'course' }),
+    quest({ id: 'b', built: 'Quokka', type: 'freelance' }),
+    quest({ id: 'v', value: 'Axolotl', skillId: null })
+  ]
+  const ids = (
+    query: string,
+    type: QuestRecord['type'] | 'all' = 'all',
+    skillId = 'all'
+  ): string[] => filterRecords(records, { query, type, skillId }).map((r) => r.id)
+
+  it.each([
+    ['zebra', 't'],
+    ['NARWHAL', 'l'],
+    [' quokka ', 'b'],
+    ['axoLOTL', 'v']
+  ])('finds "%s" in title, learned, built or value', (query, id) => {
+    expect(ids(query)).toEqual([id])
+  })
+
+  it('combines the search, the type and the skill', () => {
+    expect(ids('', 'video')).toEqual(['t'])
+    expect(ids('', 'all', 'rag')).toEqual(['t'])
+    expect(ids('zebra', 'course')).toEqual([])
+  })
+
+  it('counts freelance as a project and courses with videos', () => {
+    expect(recordStats(records)).toEqual({ all: 4, projects: 2, learning: 2, starred: 0 })
+    expect(recordStats([])).toEqual({ all: 0, projects: 0, learning: 0, starred: 0 })
+  })
+
+  it('offers every skill a record uses, archived ones included', () => {
+    const skills = [
+      ...withQuest().skills,
+      { id: 'unused', name: 'Latin', archived: false, createdAt: 'x' }
+    ]
+    expect(skillsInRecords(records, skills).map((s) => s.id)).toEqual(['n8n', 'rag'])
+  })
+
+  it('labels day and month dates', () => {
+    expect(recordDateLabel({ date: '2026-12-05', datePrecision: 'day' })).toBe('Dec 5, 2026')
+    expect(recordDateLabel({ date: '2026-10', datePrecision: 'month' })).toBe('Oct 2026')
+  })
+
+  it('puts the later entry first on the same day', () => {
+    const same = [
+      quest({ id: 'early', createdAt: '2026-12-05T08:00:00.000Z' }),
+      quest({ id: 'late', createdAt: '2026-12-05T09:00:00.000Z' })
+    ]
+    expect(sortRecords(same).map((r) => r.id)).toEqual(['late', 'early'])
+  })
+})
+
+describe('Records.md and the prompt in full (AC-7, AC-8)', () => {
+  const skills = withQuest().skills
+
+  it('has no Updated line when there are no records', () => {
+    const md = renderRecordsMd([], skills)
+    expect(md).toContain('\n\n0 records · 0 starred for the resume\n')
+    expect(md).not.toContain('Updated')
+  })
+
+  it('takes Updated from the newest change, not the newest date', () => {
+    const md = renderRecordsMd(
+      [
+        quest({ id: 'a', date: '2026-12-05', updatedAt: '2026-12-01T12:00:00' }),
+        quest({ id: 'b', date: '2026-01-01', updatedAt: '2026-12-08T12:00:00' })
+      ],
+      skills
+    )
+    expect(md).toContain('Updated 2026-12-08 · 2 records')
+  })
+
+  it('keeps a multi line answer inside its item', () => {
+    const record = quest({ starred: true, learned: 'one\r\n## two' })
+    expect(renderRecordsMd([record], skills)).toContain('- Learned: one\n  ## two')
+    expect(renderResumePrompt([record], skills, 'x', 'case')).toContain(
+      '   Learned: one\n   ## two'
+    )
+  })
+
+  it('matches the template exactly, newest first', () => {
+    const prompt = renderResumePrompt(
+      [
+        quest({
+          id: 'old',
+          title: 'Course',
+          type: 'course',
+          date: '2026-10',
+          datePrecision: 'month',
+          skillId: null,
+          built: null,
+          link: null,
+          starred: true
+        }),
+        quest({ starred: true, value: 'Saves hours' })
+      ],
+      skills,
+      'AI Engineer',
+      'bullets'
+    )
+    expect(prompt).toBe(
+      [
+        'Target role: AI Engineer',
+        'Write: 3 resume bullets',
+        '',
+        'My records:',
+        '1. Lead qualifier (Project, n8n automation, Dec 5, 2026)',
+        '   Learned: Webhooks',
+        '   Built: A workflow',
+        '   Value: Saves hours',
+        '   Link: https://example.com',
+        '2. Course (Course, general, Oct 2026)',
+        '   Learned: Webhooks',
+        '   Built: Not recorded',
+        '   Value: Not recorded',
+        '',
+        'Claude: write 3 resume bullets for the target role from these records. Lead with the business result, then the tools. Do not invent numbers.'
+      ].join('\n')
+    )
+  })
+
+  it.each([
+    ['cover', 'a short cover letter (about 150 words)'],
+    ['linkedin', 'a LinkedIn About section (about 120 words)']
+  ] as const)('asks for the %s output', (output, ask) => {
+    expect(renderResumePrompt([], skills, 'x', output)).toContain(`Write: ${ask}`)
+  })
+
+  it('falls back to the default role when the box is blank', () => {
+    expect(renderResumePrompt([], skills, '   ', 'case')).toContain(
+      'Target role: AI Engineer at an SME'
+    )
   })
 })

@@ -485,3 +485,103 @@ describe('habit actions (0001.3)', () => {
     expect(habits()[0].deletedDay).toBeNull()
   })
 })
+
+describe('record actions in the store', () => {
+  const state = (): ReturnType<Store['getState']> => useQuest.getState()
+  const records = (): QuestData['records'] => state().data!.records
+  const draft = {
+    title: 'FAQ bot',
+    type: 'freelance' as const,
+    skillId: null,
+    month: '2026-10',
+    day: '',
+    learned: 'Retrieval',
+    built: '',
+    value: '',
+    link: '',
+    xp: ''
+  }
+  const questRecord = {
+    id: 'r1',
+    source: 'quest' as const,
+    questId: 'q1',
+    type: 'project' as const,
+    title: 'Lead qualifier',
+    date: '2026-12-05',
+    datePrecision: 'day' as const,
+    skillId: null,
+    learned: 'Webhooks',
+    built: null,
+    value: null,
+    link: null,
+    starred: false,
+    xp: 150,
+    createdAt: '2026-12-05T10:00:00.000Z',
+    updatedAt: '2026-12-05T10:00:00.000Z'
+  }
+  const open = (): Promise<void> =>
+    boot(ok({ ...data('2026-12-06', [], 150), records: [questRecord] }))
+
+  it('adds a record, saves it and gives no XP (AC-4)', async () => {
+    await open()
+    expect(state().addRecord(draft)).toBeNull()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(lastSaved().records).toHaveLength(2)
+    expect(lastSaved().xpEvents).toHaveLength(1)
+    expect(toasts()).toEqual([])
+  })
+
+  it('returns the reason and saves nothing for a bad draft (AC-4)', async () => {
+    await open()
+    expect(state().addRecord({ ...draft, title: ' ' })).toBe('Give it a title.')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(quest.saveData).not.toHaveBeenCalled()
+  })
+
+  it('reports an XP correction and the lower level (AC-5)', async () => {
+    await open()
+    const edit = {
+      ...draft,
+      title: 'Lead qualifier',
+      type: 'project' as const,
+      month: '2026-12',
+      day: '5',
+      xp: '50'
+    }
+    expect(state().editRecord('r1', edit)).toBeNull()
+    expect(toasts()).toEqual(['−100 XP · Lead qualifier', 'Level adjusted to 1'])
+  })
+
+  it('refuses to edit a record that is gone (AC-5)', async () => {
+    await open()
+    expect(state().editRecord('nope', draft)).toBe('That record was removed.')
+  })
+
+  it('takes the XP back on delete (AC-6)', async () => {
+    await open()
+    state().deleteRecord('r1')
+    expect(records()).toEqual([])
+    expect(toasts()[0]).toBe('−150 XP · Lead qualifier')
+  })
+
+  it('saves the star, the target role and the output (AC-8)', async () => {
+    await open()
+    state().toggleStar('r1')
+    state().setResumeRole('Automation Lead')
+    state().setResumeOutput('linkedin')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(lastSaved().records[0].starred).toBe(true)
+    expect(lastSaved().settings).toMatchObject({
+      resumeRole: 'Automation Lead',
+      resumeOutput: 'linkedin'
+    })
+  })
+
+  it('changes nothing while the day review is open', async () => {
+    await boot(ok({ ...data('2026-12-04', [habit('h1', 'Code', 30)]), records: [questRecord] }))
+    expect(state().addRecord(draft)).toBe('Finish the day review first.')
+    state().toggleStar('r1')
+    state().deleteRecord('r1')
+    expect(records()).toEqual([questRecord])
+  })
+})

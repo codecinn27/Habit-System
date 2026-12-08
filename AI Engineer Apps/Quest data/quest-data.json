@@ -4,7 +4,7 @@
     "dayResetHour": 4,
     "lastProcessedDay": "2026-12-07",
     "resumeRole": "AI Engineer at an SME",
-    "resumeOutput": "bullets"
+    "resumeOutput": "linkedin"
   },
   "skills": [],
   "habits": [
@@ -98,5 +98,8 @@
     }
   ],
   "monthFiles": {},
-  "recordsFile": null
+  "recordsFile": {
+    "hash": "cdbdec818e43039ed082aa9ac4579a6aec0fad0e0b4f2f66baf9ccd5a4012a27",
+    "writtenAt": "2026-12-08T16:20:44.779Z"
+  }
 }

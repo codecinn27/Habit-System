@@ -17,7 +17,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Habits | Slice 1 | done |
 | 4 | Camp | Slice 2 | in-progress |
 | 5 | Quest board | Slice 3 | in-progress |
-| 6 | Records and resume | Slice 4 | in-progress |
+| 6 | Records and resume | Slice 4 | done |
 | 7 | Daily log | Slice 5 | in-progress |
 
 ## Foundations
@@ -85,7 +85,7 @@ Spec [0001.4](../specs/0001-ai-engineer-quest-architecture/0004-quest-board.md)
 
 ## Slice 4: Records and resume
 
-### 6. Records and resume · in-progress
+### 6. Records and resume · done
 Every record in one searchable list, past work added by hand, starring, `Records.md` in the vault, and the resume prompt builder.
 **Done when:** you can star your best records and copy a ready Claude prompt for resume bullets, a case study, a cover letter or LinkedIn About.
 - [x] Design it (spec): `/architect records and resume`
@@ -93,8 +93,8 @@ Every record in one searchable list, past work added by hand, starring, `Records
    - [x] Record actions with XP corrections (AC-2, AC-4 to AC-6)
    - [x] Records screen with search and filters (AC-1 to AC-6)
    - [x] `Records.md` writer and the resume builder (AC-7 to AC-9)
-- [ ] Verify it: `/check verify records and resume`
-- [ ] Test it: `/test records and resume`
+- [x] Verify it: `/check verify records and resume`
+- [x] Test it: `/test records and resume`
 Spec [0001.5](../specs/0001-ai-engineer-quest-architecture/0005-records-and-resume.md) · code in `src/renderer/src/screens/Records.tsx`, `src/renderer/src/screens/ResumeBuilder.tsx`, `src/shared/rules/records.ts`, `src/shared/markdown/`
 
 ## Slice 5: Daily log
