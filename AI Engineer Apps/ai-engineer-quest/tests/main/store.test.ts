@@ -89,7 +89,7 @@ describe('save (AC-4, AC-19, AC-21)', () => {
     await store.load()
     const d = valid()
     d.settings.resumeRole = 'AI engineer'
-    expect(await store.save(d)).toEqual({ ok: true, externalCopy: null })
+    expect(await store.save(d)).toMatchObject({ ok: true, externalCopy: null })
     expect(readMain()).toMatchObject({ settings: { resumeRole: 'AI engineer' } })
     expect(files().filter((n) => n.endsWith('.tmp'))).toEqual([])
   })

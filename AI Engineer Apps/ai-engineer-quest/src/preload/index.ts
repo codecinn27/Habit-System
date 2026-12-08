@@ -12,6 +12,7 @@ const api: QuestApi = {
   listBackups: () => ipcRenderer.invoke('data:list-backups'),
   restoreBackup: (name) => ipcRenderer.invoke('data:restore', name),
   startFresh: () => ipcRenderer.invoke('data:start-fresh'),
+  saveResumePrompt: (text) => ipcRenderer.invoke('files:save-resume', text),
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
   openDataFolder: () => ipcRenderer.invoke('shell:open-data-folder'),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),

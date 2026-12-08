@@ -270,6 +270,10 @@ function registerIpc(): void {
   ipcMain.handle('data:restore', (_e, name: unknown) => needStore().restore(nameSchema.parse(name)))
   ipcMain.handle('data:start-fresh', () => needStore().startFresh())
 
+  ipcMain.handle('files:save-resume', (_e, text: unknown) =>
+    needStore().saveResumePrompt(textSchema.parse(text))
+  )
+
   ipcMain.handle('shell:open-external', (_e, url: unknown) =>
     shell.openExternal(urlSchema.parse(url))
   )

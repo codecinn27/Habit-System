@@ -34,7 +34,7 @@ export function emptyData(yesterday: string): QuestData {
   }
 }
 
-function event(
+export function event(
   ctx: Ctx,
   e: Pick<XpEvent, 'day' | 'amount' | 'kind' | 'skillId' | 'refType' | 'refId' | 'note'>
 ): XpEvent {

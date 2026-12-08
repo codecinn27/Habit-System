@@ -2,10 +2,15 @@ import { create } from 'zustand'
 import type { Habit, QuestData } from '@shared/schema'
 import {
   addHabit as addHabitRule,
+  addRecord as addRecordRule,
   applyReview,
   checkPerfectDay,
   deleteHabit as deleteHabitRule,
   editHabit as editHabitRule,
+  deleteRecord as deleteRecordRule,
+  editRecord as editRecordRule,
+  recordError,
+  toggleStar as toggleStarRule,
   habitNameError,
   listedHabits,
   overallStreak,
@@ -18,6 +23,7 @@ import {
   unprocessedDays,
   type Change,
   type Ctx,
+  type RecordDraft,
   type ReviewChoices,
   type ReviewSummary
 } from '@shared/rules'
@@ -53,6 +59,7 @@ interface QuestState {
   reviewSummary: ReviewSummary | null
   settingsOpen: boolean
   editingHabitId: string | null
+  recordDialog: RecordDialog | null
   screen: Screen
 
   boot: () => Promise<void>
@@ -65,6 +72,14 @@ interface QuestState {
   toggleHabitToday: (id: string) => void
   setRestDayToday: (on: boolean) => void
   setEditingHabit: (id: string | null) => void
+  /** Returns why the record was not saved, or null when it was. */
+  addRecord: (draft: RecordDraft) => string | null
+  editRecord: (id: string, draft: RecordDraft) => string | null
+  deleteRecord: (id: string) => void
+  toggleStar: (id: string) => void
+  setRecordDialog: (dialog: RecordDialog | null) => void
+  setResumeRole: (role: string) => void
+  setResumeOutput: (output: QuestData['settings']['resumeOutput']) => void
   applyReviewChoices: (c: ReviewChoices) => void
   dismissReviewSummary: () => void
   setScreen: (s: Screen) => void
@@ -76,6 +91,11 @@ interface QuestState {
 }
 
 export type Screen = 'camp' | 'habits' | 'quests' | 'records' | 'log'
+
+export interface RecordDialog {
+  kind: 'edit' | 'delete'
+  id: string
+}
 
 export interface HabitInput {
   name: string
@@ -209,6 +229,7 @@ export const useQuest = create<QuestState>((set, get) => {
     reviewSummary: null,
     settingsOpen: false,
     editingHabitId: null,
+    recordDialog: null,
     screen: 'camp',
 
     toast,
@@ -299,6 +320,46 @@ export const useQuest = create<QuestState>((set, get) => {
       })
     },
 
+    addRecord(draft) {
+      let error: string | null = REVIEW_FIRST
+      act((data) => {
+        error = recordError(draft, 'manual')
+        if (!error) commit(addRecordRule(data, draft, ctx))
+      })
+      return error
+    },
+
+    editRecord(id, draft) {
+      let error: string | null = REVIEW_FIRST
+      act((data, today) => {
+        const record = data.records.find((r) => r.id === id)
+        error = record ? recordError(draft, record.source) : 'That record was removed.'
+        if (error) return
+        const r = editRecordRule(data, today, id, draft, ctx)
+        commit(r.data, r)
+      })
+      return error
+    },
+
+    deleteRecord(id) {
+      act((data, today) => {
+        const r = deleteRecordRule(data, today, id, ctx)
+        commit(r.data, r)
+      })
+    },
+
+    toggleStar(id) {
+      act((data) => commit(toggleStarRule(data, id, ctx)))
+    },
+
+    setResumeRole(resumeRole) {
+      act((data) => commit({ ...data, settings: { ...data.settings, resumeRole } }))
+    },
+
+    setResumeOutput(resumeOutput) {
+      act((data) => commit({ ...data, settings: { ...data.settings, resumeOutput } }))
+    },
+
     applyReviewChoices(choices) {
       const { data, today } = get()
       if (!data) return
@@ -319,6 +380,7 @@ export const useQuest = create<QuestState>((set, get) => {
     setScreen: (screen) => set({ screen }),
     setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
     setEditingHabit: (editingHabitId) => set({ editingHabitId }),
+    setRecordDialog: (recordDialog) => set({ recordDialog }),
 
     setResetHour(h) {
       const data = get().data

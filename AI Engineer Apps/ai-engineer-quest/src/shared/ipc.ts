@@ -17,6 +17,8 @@ export type LoadResult =
 export interface SaveResult {
   ok: true
   externalCopy: string | null
+  /** The hash of the last `Records.md` written. Main owns it. */
+  recordsFile: QuestData['recordsFile']
 }
 
 export interface QuestApi {
@@ -31,6 +33,8 @@ export interface QuestApi {
   listBackups(): Promise<string[]>
   restoreBackup(name: string): Promise<QuestData>
   startFresh(): Promise<QuestData>
+  /** Writes the prompt into `Resume prompts/` under a name main picks. */
+  saveResumePrompt(text: string): Promise<{ path: string }>
   openExternal(url: string): Promise<void>
   openDataFolder(): Promise<void>
   copyText(text: string): Promise<void>

@@ -9,6 +9,8 @@ import { Settings } from './components/Settings'
 import { Camp, Soon } from './screens/Placeholders'
 import { Habits } from './screens/Habits'
 import { EditHabit } from './components/EditHabit'
+import { RecordDialogs } from './components/RecordDialogs'
+import { Records } from './screens/Records'
 import { listedHabits } from '@shared/rules'
 
 function Screen(): ReactNode {
@@ -21,7 +23,7 @@ function Screen(): ReactNode {
     case 'quests':
       return <Soon title="Quest board" feature="Quest board" />
     case 'records':
-      return <Soon title="Records" feature="Records and resume" />
+      return <Records />
     case 'log':
       return <Soon title="Daily log" feature="Daily log" />
   }
@@ -36,6 +38,9 @@ export default function App(): ReactNode {
   const editing = useQuest(
     (s) =>
       listedHabits(s.data?.habits ?? [], s.today).find((h) => h.id === s.editingHabitId) ?? null
+  )
+  const recordOpen = useQuest(
+    (s) => s.data?.records.some((r) => r.id === s.recordDialog?.id) ?? false
   )
   // A dialog only covers the page visually; `inert` also takes what is behind it out of reach
   // of the keyboard. The Day review (and its summary) outranks Settings (AC-10).
@@ -63,7 +68,10 @@ export default function App(): ReactNode {
   return (
     <div className="flex h-full flex-col">
       <SaveWarning />
-      <div className="flex min-h-0 flex-1" inert={reviewBlocks || settingsOpen || editing !== null}>
+      <div
+        className="flex min-h-0 flex-1"
+        inert={reviewBlocks || settingsOpen || editing !== null || recordOpen}
+      >
         <Sidebar />
         <Screen />
       </div>
@@ -78,6 +86,11 @@ export default function App(): ReactNode {
       {editing && (
         <div inert={reviewBlocks}>
           <EditHabit habit={editing} />
+        </div>
+      )}
+      {recordOpen && (
+        <div inert={reviewBlocks}>
+          <RecordDialogs />
         </div>
       )}
       {reviewOpen && <DayReview />}

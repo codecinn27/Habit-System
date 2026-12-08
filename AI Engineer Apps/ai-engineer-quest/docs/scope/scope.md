@@ -89,13 +89,13 @@ Spec [0001.4](../specs/0001-ai-engineer-quest-architecture/0004-quest-board.md)
 Every record in one searchable list, past work added by hand, starring, `Records.md` in the vault, and the resume prompt builder.
 **Done when:** you can star your best records and copy a ready Claude prompt for resume bullets, a case study, a cover letter or LinkedIn About.
 - [x] Design it (spec): `/architect records and resume`
-- [ ] Build it: `/develop records and resume`
-   - [ ] Record actions with XP corrections (AC-2, AC-4 to AC-6)
-   - [ ] Records screen with search and filters (AC-1 to AC-6)
-   - [ ] `Records.md` writer and the resume builder (AC-7 to AC-9)
+- [x] Build it: `/develop records and resume`
+   - [x] Record actions with XP corrections (AC-2, AC-4 to AC-6)
+   - [x] Records screen with search and filters (AC-1 to AC-6)
+   - [x] `Records.md` writer and the resume builder (AC-7 to AC-9)
 - [ ] Verify it: `/check verify records and resume`
 - [ ] Test it: `/test records and resume`
-Spec [0001.5](../specs/0001-ai-engineer-quest-architecture/0005-records-and-resume.md)
+Spec [0001.5](../specs/0001-ai-engineer-quest-architecture/0005-records-and-resume.md) · code in `src/renderer/src/screens/Records.tsx`, `src/renderer/src/screens/ResumeBuilder.tsx`, `src/shared/rules/records.ts`, `src/shared/markdown/`
 
 ## Slice 5: Daily log
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { HABIT_NAME_MAX } from '@shared/rules'
 import type { Habit } from '@shared/schema'
-import { useQuest } from '../store/quest'
+import { SkillOptions } from './SkillOptions'
 
 export interface HabitDraft {
   name: string
@@ -25,9 +25,6 @@ export function HabitFields({
   onChange: (next: HabitDraft) => void
   autoFocus?: boolean
 }): ReactNode {
-  const skills = useQuest((s) => s.data!.skills)
-  // the habit's own skill stays on offer when archived, so saving never clears it silently
-  const offered = skills.filter((s) => !s.archived || s.id === draft.skillId)
   return (
     <>
       <label className={`${FIELD} flex-[3_1_280px]`}>
@@ -62,12 +59,7 @@ export function HabitFields({
           onChange={(e) => onChange({ ...draft, skillId: e.target.value || null })}
           className={CONTROL}
         >
-          <option value="">None</option>
-          {offered.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.archived ? `${s.name} (archived)` : s.name}
-            </option>
-          ))}
+          <SkillOptions current={draft.skillId} />
         </select>
       </label>
     </>
