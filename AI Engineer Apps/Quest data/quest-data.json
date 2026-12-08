@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "settings": {
     "dayResetHour": 4,
-    "lastProcessedDay": "2026-12-06",
+    "lastProcessedDay": "2026-12-07",
     "resumeRole": "AI Engineer at an SME",
     "resumeOutput": "bullets"
   },
@@ -17,7 +17,8 @@
       "startDay": "2026-12-08",
       "deletedDay": null,
       "doneDays": [
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-08"
       ]
     },
     {
@@ -29,7 +30,8 @@
       "startDay": "2026-12-08",
       "deletedDay": null,
       "doneDays": [
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-08"
       ]
     }
   ],
@@ -60,6 +62,39 @@
       "refId": "da39ceee-85c5-4a70-a97a-c9f2794b51f6",
       "note": "10 anki cards",
       "createdAt": "2026-12-07T16:43:59.704Z"
+    },
+    {
+      "id": "726e8216-3173-40cc-9ba9-30dddb5df8f6",
+      "day": "2026-12-08",
+      "amount": 20,
+      "kind": "habit",
+      "skillId": null,
+      "refType": "habit",
+      "refId": "da39ceee-85c5-4a70-a97a-c9f2794b51f6",
+      "note": "10 anki cards",
+      "createdAt": "2026-12-08T15:26:49.967Z"
+    },
+    {
+      "id": "9a3b4d1d-5379-46a0-82b0-46f94cb966be",
+      "day": "2026-12-08",
+      "amount": 20,
+      "kind": "habit",
+      "skillId": null,
+      "refType": "habit",
+      "refId": "0732723e-d8c2-49f1-9e60-aaeffffab636",
+      "note": "5 mins study AI agent",
+      "createdAt": "2026-12-08T15:47:46.860Z"
+    },
+    {
+      "id": "f94c02f8-e146-47ff-8b47-70e57b7a1282",
+      "day": "2026-12-08",
+      "amount": 50,
+      "kind": "perfect_day",
+      "skillId": null,
+      "refType": "day",
+      "refId": "2026-12-08",
+      "note": "Perfect day",
+      "createdAt": "2026-12-08T15:47:46.861Z"
     }
   ],
   "monthFiles": {},

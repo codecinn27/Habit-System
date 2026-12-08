@@ -124,12 +124,16 @@ interface QuestData {
   dailyLogs: {
     day: string; mood: 1 | 2 | 3 | 4 | 5 | null; energy: 1 | 2 | 3 | 4 | 5 | null
     wentWell: string; didntGoWell: string; change: string
+    learned: string                         // version 2 (0006)
+    checks: { [changeId: string]: boolean } // version 2: "Did you do it?" answers
+    writtenDay: string                      // version 2: later than day means backfilled
     habitsSnapshot: string                  // e.g. "3/5", taken at first save, refreshed by edits the same day
     questsSnapshot: string                  // e.g. 'Finished "RAG chatbot"'
     createdAt: string; updatedAt: string
   }[]
   changes: {
-    id: string; text: string; sinceDay: string; fromLogDay: string
+    id: string; text: string; sinceDay: string; fromLogDay: string | null   // null: added directly, or unlinked
+    askFromDay: string                                                      // version 2: first night it is asked
     status: 'trying' | 'kept' | 'dropped'; statusDay: string   // statusDay: when the status last changed
   }[]
   xpEvents: {
@@ -150,8 +154,8 @@ interface QuestData {
 | Rest day | the day | none; at most 2 per calendar month |
 | Quest | `id` | 0 or 1 Record (set when completed); optional Skill |
 | Record | `id` | from 0 or 1 Quest; optional Skill |
-| Daily log | the day (unique) | 0 or 1 Change created from it |
-| Change | `id` | from 1 Daily log |
+| Daily log | the day (unique) | 0 or 1 linked Change; answers many Changes (`checks`) |
+| Change | `id` | from 0 or 1 Daily log |
 | XP event | `id` | points at a habit, quest, record, log or day |
 | Month file | `YYYY-MM` | renders that month's Daily logs and Changes |
 | Records file | one | renders every Record into `Records.md` |
@@ -162,7 +166,7 @@ Refinements to the confirmed model: `startDay` (a new habit is required from tom
 
 **Derived, never stored**: total XP, level, rank, XP into the level, skill XP and skill level, overall streak, per habit streak, best streak and 30 day rate, perfect days, counts on every screen.
 
-**Schema changes**: `schemaVersion` starts at 1. A later version adds a migration function from N to N+1 that runs on load, after a backup copy is written.
+**Schema changes**: `schemaVersion` starts at 1; [0006](0006-daily-log.md) moves it to 2 (the fields marked "version 2", plus `settings.resumeIncludeLearning`). A later version adds a migration function from N to N+1 that runs on load, after a backup copy is written.
 
 ## Game rules
 
@@ -178,7 +182,7 @@ Every child uses these rules. They live as pure functions in `src/shared/rules/`
 |---|---|---|
 | Habit ticked for a day | the habit's XP (10, 15, 20 or 30) | same amount, if the habit has a skill |
 | Quest completed | the card's XP (10 to 500; video starts at 60, project at 150) | same amount, if the quest has a skill |
-| Daily log saved for a day (first save only) | +15 | none |
+| Daily log saved for a day (first save only, started on that day; backfills give 0) | +15 | none |
 | Perfect day (at least one required habit, all done) | +50 | none |
 | Manual record (past work) | 0 | none |
 
@@ -232,7 +236,7 @@ Every child uses these rules. They live as pure functions in `src/shared/rules/`
 1. **Lock**: at startup main writes `quest-data.lock` with its process id; if another live process holds it, the app says "Already open in another copy" and quits.
 2. **External edit check**: if `quest-data.json` on disk no longer matches the hash main last read or wrote (Claude Code, a git pull, a hand edit), main copies it to `quest-data.external-<stamp>.json` before writing and returns the name for a toast.
 3. **Daily backup**: before the first write of a game day (named by the incoming `lastProcessedDay` + 1, which is today while the app is ready), main copies the existing file to `backups/quest-data-YYYY-MM-DD.json` and keeps the newest 14.
-4. **Generated files**: main renders `Records.md` and the current month's file (the month of `lastProcessedDay` + 1; earlier months are never written) and writes each only if its content hash differs from the last one written. Before writing, a file whose disk hash differs from the stored hash (or that exists with no stored hash) counts as edited outside the app: `Records.md` is copied to `.backup/` first; a month file is copied to `Daily logs/.backup/` and marked `detached` instead of written (0006). A missing file is simply written fresh.
+4. **Generated files**: main renders `Records.md` and the current month's file (the month of `lastProcessedDay` + 1; an earlier month is written only in the month end case of 0006) and writes each only if its content hash differs from the last one written. Before writing, a file whose disk hash differs from the stored hash (or that exists with no stored hash) counts as edited outside the app: `Records.md` is copied to `.backup/` first; a month file is copied to `Daily logs/.backup/` and marked `detached` instead of written (0006). A missing file is simply written fresh.
 5. **Data file**: main sets the new `monthFiles` and `recordsFile` into the data and writes `quest-data.json`.
 
 Every write is atomic: write a temp file, `FileHandle.sync()` it, close it, then rename it over the target, retried 3 times 100 ms apart if Windows or Obsidian holds a lock.

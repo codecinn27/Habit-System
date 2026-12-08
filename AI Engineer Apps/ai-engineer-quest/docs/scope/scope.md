@@ -100,13 +100,15 @@ Spec [0001.5](../specs/0001-ai-engineer-quest-architecture/0005-records-and-resu
 ## Slice 5: Daily log
 
 ### 7. Daily log · in-progress
-The nightly self review, saved as one Markdown file per month in the vault, with the "Changes I'm adapting" list and protection for your Obsidian edits.
-**Done when:** tonight's review lands in `Daily logs/YYYY-MM.md` newest first, changes can be marked Kept or Dropped, and an Obsidian edit is never lost.
+The nightly self review with a "Did you do it?" check on your changes, saved as one Markdown file per month in the vault, with protection for your Obsidian edits and your learning lines in the resume prompt.
+**Done when:** tonight's review lands in `Daily logs/YYYY-MM.md` newest first, changes show how many nights you did them, a missed night can be backfilled, and neither an Obsidian edit nor your existing data is ever lost.
 - [x] Design it (spec): `/architect daily log`
 - [ ] Build it: `/develop daily log`
-   - [ ] Log actions: entries, changes and delete (AC-1, AC-2, AC-4, AC-5, AC-9, AC-10)
-   - [ ] Month file writer and Obsidian edit protection (AC-3, AC-6 to AC-8)
-   - [ ] Daily log screen with the live preview (AC-1, AC-4, AC-5, AC-7)
+   - [ ] Data upgrade, then tonight's review saved to the month file (AC-1 to AC-3, AC-9, AC-17, AC-18)
+   - [ ] Changes: nightly check, add directly, counts (AC-5, AC-6, AC-11 to AC-13)
+   - [ ] Day list: edit, backfill, delete, month end (AC-4, AC-10, AC-14, AC-15)
+   - [ ] Obsidian edit protection, month files and preview (AC-7, AC-8)
+   - [ ] Daily learning in the resume builder (AC-16)
 - [ ] Verify it: `/check verify daily log`
 - [ ] Test it: `/test daily log`
 Spec [0001.6](../specs/0001-ai-engineer-quest-architecture/0006-daily-log.md)

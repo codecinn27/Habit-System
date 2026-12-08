@@ -72,6 +72,10 @@ My records:
 Claude: write <output> for the target role from these records. Lead with the business result, then the tools. Do not invent numbers.
 ```
 
+[0006](0006-daily-log.md) AC-16 later adds an "Include my daily learning" switch and a "Recent learning" block to this template.
+
+Shared with [0006](0006-daily-log.md): a quest record's `date` is the game day the quest was finished. `Records.md` hashes ignore line ending style and trailing spaces, and main keeps `recordsFile` across a restore, so neither looks like an edit.
+
 `<output>` is "3 resume bullets", "a one page portfolio case study of my strongest project", "a short cover letter (about 150 words)" or "a LinkedIn About section (about 120 words)".
 
 **Value sourcing**:
